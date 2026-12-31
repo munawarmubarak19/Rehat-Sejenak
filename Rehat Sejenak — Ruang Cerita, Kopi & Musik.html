@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rehat Sejenak. — Catatan, Kopi &amp; Vinyl</title>
+
+  <!-- Google Fonts: Fraunces (Editorial Serif), Plus Jakarta Sans (Clean UI), Space Mono (Zine Stamps & Timers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500;1,9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- CDN Libraries: Lucide Icons, GSAP, Motion One, Supabase JS v2 -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS: "Kertas Kafe" (Light) & "Malam Vinyl" (Dark)
+    ============================================================ */
+    :root {
+      --bg: #F6F1E7;
+      --bg-soft: #EFE8D9;
+      --card: #FFFDF9;
+      --card-elev: #FFFFFF;
+      --ink: #1F1B18;
+      --ink-muted: #6E6259;
+      --ink-soft: #96897D;
+      --border: #1F1B18;
+      --divider: #E5D9C5;
+      --accent: #2E4A3B;         /* Deep Matcha Green */
+      --accent-ink: #FFFDF9;
+      --accent-soft: #E3EDE7;
+      --secondary: #D95D39;      /* Warm Terracotta / Tangerine */
+      --secondary-soft: #FCEAE3;
+      --gold: #D49A3A;
+      --danger: #C0392B;
+      --shadow-sm: 2px 2px 0px #1F1B18;
+      --shadow-md: 3px 3px 0px #1F1B18;
+      --shadow-lg: 5px 5px 0px #1F1B18;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+      --grain-opacity: 0.045;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #161412;
+      --bg-soft: #1C1916;
+      --card: #211D19;
+      --card-elev: #28231E;
+      --ink: #F1E8DA;
+      --ink-muted: #B8AB99;
+      --ink-soft: #857868;
+      --border: #4A4035;
+      --divider: #332C25;
+      --accent: #8CB89A;         /* Sage Mint */
+      --accent-ink: #161412;
+      --accent-soft: #26332A;
+      --secondary: #E87A54;      /* Warm Amber */
+      --secondary-soft: #3B241C;
+      --gold: #E0B25A;
+      --danger: #E06C5B;
+      --shadow-sm: 2px 2px 0px #0B0A09;
+      --shadow-md: 3px 3px 0px #0B0A09;
+      --shadow-lg: 5px 5px 0px #0B0A09;
+      --grain-opacity: 0.035;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Subtle analog paper grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Typography helpers */
+    .font-serif { font-family: var(--font-serif); }
+    .font-mono { font-family: var(--font-mono); }
+    .italic { font-style: italic; }
+
+    /* Tactile Zine Card & Button Primitives */
+    .zine-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.25s ease;
+    }
+    .zine-card-flat {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-family: var(--font-sans); font-weight: 700; font-size: 13.5px;
+      padding: 9px 16px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+      background: var(--card); color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: var(--shadow-md); }
+    .btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--border); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-secondary { background: var(--secondary); color: #FFFDF9; }
+    .btn-ghost { background: transparent; box-shadow: none; border-color: transparent; color: var(--ink-muted); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-soft); color: var(--ink); box-shadow: none; transform: none; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+
+    /* Inputs */
+    .input, .textarea, .select {
+      width: 100%;
+      font-family: var(--font-sans); font-size: 14px;
+      color: var(--ink); background: var(--bg-soft);
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px 13px; outline: none;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      background: var(--card-elev);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .textarea { resize: none; min-height: 76px; line-height: 1.5; }
+
+    /* Badges & Stickers */
+    .stamp {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft); color: var(--ink);
+    }
+    .stamp-accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .stamp-secondary { background: var(--secondary-soft); color: var(--secondary); border-color: var(--secondary); }
+
+    /* Polaroid masking tape decoration */
+    .polaroid {
+      position: relative;
+      background: var(--card-elev);
+      border: 1.5px solid var(--border);
+      padding: 8px 8px 18px 8px;
+      border-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+    .polaroid::before {
+      content: "";
+      position: absolute;
+      top: -9px; left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 68px; height: 18px;
+      background: rgba(235, 222, 189, 0.82);
+      border: 1px solid rgba(31,27,24,0.18);
+      border-radius: 2px;
+      z-index: 2;
+    }
+    html[data-theme="dark"] .polaroid::before {
+      background: rgba(180, 160, 130, 0.32);
+      border-color: rgba(255,255,255,0.12);
+    }
+
+    /* Spinning vinyl animation */
+    @keyframes spinVinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .vinyl-spin { animation: spinVinyl 6s linear infinite; animation-play-state: paused; }
+    .vinyl-spin.playing { animation-play-state: running; }
+
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--danger); animation: pulseDot 1s ease infinite; }
+
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0) rotate(var(--rot, -2deg)); } 50% { transform: translateY(-6px) rotate(var(--rot, -2deg)); } }
+    .float-slow { animation: floatSlow 5.5s ease-in-out infinite; }
+
+    @keyframes steamRise {
+      0% { transform: translateY(0) scaleX(1); opacity: 0; }
+      30% { opacity: 0.65; }
+      100% { transform: translateY(-48px) scaleX(1.35); opacity: 0; }
+    }
+    .steam-line {
+      position: absolute; bottom: 0; width: 10px; height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+      animation: steamRise 2.6s ease-in-out infinite;
+    }
+
+    /* ============================================================
+       AUTH GATE SCREEN
+    ============================================================ */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+    .auth-grid {
+      width: 100%; max-width: 1000px;
+      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .auth-grid { grid-template-columns: 1fr; gap: 22px; max-width: 440px; }
+      .auth-showcase { display: none; }
+    }
+    .auth-brand-title {
+      font-family: var(--font-serif); font-style: italic; font-weight: 700;
+      font-size: clamp(44px, 6vw, 66px); line-height: 0.98;
+      letter-spacing: -0.03em; margin: 14px 0 12px;
+      transform: rotate(-1.2deg);
+    }
+    .auth-polaroids {
+      position: relative; height: 210px; margin-top: 26px;
+    }
+    .auth-tab-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg-soft); padding: 5px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .auth-tab-btn {
+      border: none; background: transparent; color: var(--ink-muted);
+      font-family: var(--font-sans); font-weight: 700; font-size: 13.5px;
+      padding: 8px; border-radius: 8px; cursor: pointer; transition: 0.15s;
+    }
+    .auth-tab-btn.active {
+      background: var(--card-elev); color: var(--ink);
+      border: 1.5px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .avatar-presets {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .avatar-preset {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 2px solid var(--divider); cursor: pointer;
+      overflow: hidden; padding: 0; background: var(--bg-soft);
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .avatar-preset.selected { border-color: var(--accent); transform: scale(1.08); box-shadow: var(--shadow-sm); }
+    .avatar-preset img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ============================================================
+       MAIN 3-COLUMN APP LAYOUT
+    ============================================================ */
+    #app-shell {
+      display: none;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 18px 90px;
+      grid-template-columns: 230px minmax(0, 1fr) 295px;
+      gap: 22px;
+      align-items: start;
+    }
+    #app-shell.visible { display: grid; }
+
+    .sidebar-left {
+      position: sticky; top: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 14px; border-radius: 12px;
+      font-weight: 700; font-size: 14.5px; color: var(--ink-muted);
+      border: 1.5px solid transparent; background: transparent;
+      cursor: pointer; text-align: left; width: 100%;
+      transition: 0.14s ease;
+    }
+    .nav-item:hover { background: var(--bg-soft); color: var(--ink); }
+    .nav-item.active {
+      background: var(--card); color: var(--ink);
+      border-color: var(--border); box-shadow: var(--shadow-sm);
+    }
+    .nav-item.active i, .nav-item.active svg { color: var(--secondary); }
+
+    .rail-right {
+      position: sticky; top: 18px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .main-stage { min-width: 0; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-topbar {
+      display: none;
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg);
+      border-bottom: 1.5px solid var(--border);
+      padding: 10px 14px;
+      align-items: center; justify-content: space-between;
+    }
+    .mobile-floating-music {
+      display: none;
+      position: fixed; left: 12px; right: 12px; bottom: 72px; z-index: 45;
+      background: var(--card);
+      border: 1.5px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      padding: 8px 12px;
+      align-items: center; gap: 10px;
+    }
+    .mobile-bottomnav {
+      display: none;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: var(--card);
+      border-top: 1.5px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+    .mob-nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; border: none; background: transparent; color: var(--ink-muted);
+      font-size: 10.5px; font-weight: 700; padding: 6px 2px; border-radius: 10px; cursor: pointer;
+    }
+    .mob-nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    @media (max-width: 1023px) {
+      #app-shell {
+        grid-template-columns: 1fr;
+        padding: 14px 12px 150px;
+        gap: 14px;
+      }
+      .sidebar-left, .rail-right { display: none; }
+      .mobile-topbar { display: flex; }
+      .mobile-bottomnav { display: grid; }
+      .mobile-floating-music { display: flex; }
+    }
+
+    /* ============================================================
+       TAB 1: BERANDA (FEED & COMPOSER)
+    ============================================================ */
+    .filter-row {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 14px 0;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap; font-size: 12.5px; font-weight: 700;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card); color: var(--ink-muted);
+      cursor: pointer; transition: 0.12s;
+    }
+    .pill:hover { color: var(--ink); background: var(--bg-soft); }
+    .pill.active { background: var(--ink); color: var(--bg); }
+
+    .mood-pill {
+      font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      border: 1.5px solid var(--divider); background: var(--bg-soft); color: var(--ink-muted);
+      cursor: pointer; transition: 0.12s;
+    }
+    .mood-pill.active { border-color: var(--secondary); background: var(--secondary-soft); color: var(--secondary); }
+
+    .post-card { padding: 16px; margin-bottom: 14px; }
+    .post-layout { display: grid; grid-template-columns: 42px 1fr; gap: 12px; }
+    .post-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1.5px solid var(--border); object-fit: cover; background: var(--bg-soft);
+      flex-shrink: 0;
+    }
+    .thread-line {
+      width: 2px; background: var(--divider); margin: 8px auto 0;
+      flex: 1; min-height: 18px; border-radius: 2px;
+    }
+    .voice-player {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg-soft); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-top: 10px;
+    }
+    .voice-bar {
+      flex: 1; height: 8px; border-radius: 999px; background: var(--divider);
+      position: relative; cursor: pointer; overflow: hidden;
+    }
+    .voice-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.08s linear; }
+
+    /* ============================================================
+       TAB 2: KAFE SEDUH (COFFEE GAME)
+    ============================================================ */
+    .cafe-grid {
+      display: grid; grid-template-columns: 1fr 1.05fr; gap: 16px; align-items: start;
+    }
+    @media (max-width: 720px) { .cafe-grid { grid-template-columns: 1fr; } }
+
+    .cup-stage {
+      height: 290px; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      background: radial-gradient(circle at 50% 65%, var(--bg-soft) 0%, transparent 72%);
+      border-radius: 14px; padding-bottom: 24px; overflow: hidden;
+    }
+    .cup-vessel {
+      position: relative; width: 136px; height: 168px;
+      border: 3px solid var(--border);
+      overflow: hidden;
+      background: rgba(255,255,255,0.25);
+      box-shadow: var(--shadow-md);
+      transition: border-radius 0.25s, width 0.25s, height 0.25s;
+    }
+    .cup-vessel.glass { border-radius: 6px 6px 26px 26px; }
+    .cup-vessel.ceramic { border-radius: 12px 12px 48px 48px; width: 146px; height: 134px; background: #EFE7DA; }
+    .cup-handle {
+      position: absolute; right: calc(50% - 94px); bottom: 62px;
+      width: 34px; height: 54px;
+      border: 3px solid var(--border); border-left: none;
+      border-radius: 0 22px 22px 0;
+      display: none;
+    }
+    .cup-handle.show { display: block; }
+    .cup-layer {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+    }
+    .cup-ice-container {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .ice-cube {
+      position: absolute; width: 28px; height: 26px; border-radius: 6px;
+      background: rgba(235, 248, 255, 0.72);
+      border: 1.5px solid rgba(120, 165, 185, 0.55);
+      box-shadow: inset 2px 2px 0 rgba(255,255,255,0.75);
+    }
+    .cup-drizzle {
+      position: absolute; top: 8px; left: 10px; right: 10px; height: 26px;
+      pointer-events: none; opacity: 0; transition: opacity 0.3s;
+    }
+    .cup-coaster {
+      width: 174px; height: 12px; margin-top: -2px;
+      border-radius: 999px; background: #8B5E3C;
+      border: 1.5px solid var(--border);
+    }
+    .ing-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .ing-btn {
+      padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--ink);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.12s;
+    }
+    .ing-btn:hover { background: var(--card-elev); transform: translateY(-1px); }
+    .ing-btn.active { background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-sm); }
+
+    /* ============================================================
+       TAB 3: 8 BALL POOL
+    ============================================================ */
+    .pool-frame {
+      background: #4B2E1E;
+      border: 2.5px solid #2A180E;
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    #pool-canvas {
+      display: block; width: 100%; height: auto;
+      border-radius: 10px;
+      background: #2B5B44;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .power-meter {
+      height: 10px; border-radius: 999px; background: var(--bg-soft);
+      border: 1.5px solid var(--border); overflow: hidden;
+    }
+    .power-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #4CAF50, #F4B942, #D95D39);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TAB 4: MUSIK (VINYL DECK)
+    ============================================================ */
+    .vinyl-deck-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px 12px; position: relative;
+    }
+    .vinyl-disc-lg {
+      width: 220px; height: 220px; border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle at center, #1E1C1A 0px, #1E1C1A 3px, #2A2622 4px, #181614 6px);
+      border: 3px solid var(--border);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .vinyl-label-lg {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: var(--secondary); border: 2px solid #FFFDF9;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #FFFDF9; text-align: center; padding: 6px;
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+    }
+    .vinyl-spindle {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--bg); border: 2px solid #1E1C1A;
+      position: absolute;
+    }
+    .tonearm {
+      position: absolute; top: 18px; right: calc(50% - 138px);
+      width: 88px; height: 12px; transform-origin: 76px 6px;
+      transform: rotate(-32deg);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none; z-index: 5;
+    }
+    .tonearm.on-record { transform: rotate(-6deg); }
+
+    /* ============================================================
+       TOAST & MODAL
+    ============================================================ */
+    #toast-container {
+      position: fixed; top: 18px; right: 18px; z-index: 9000;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+      max-width: min(340px, calc(100vw - 36px));
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--card-elev); color: var(--ink);
+      border: 1.5px solid var(--border); border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      padding: 10px 14px; font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .toast.success { border-left: 5px solid var(--accent); }
+    .toast.error { border-left: 5px solid var(--danger); }
+    .toast.info { border-left: 5px solid var(--secondary); }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 8000;
+      background: rgba(22, 20, 18, 0.55); backdrop-filter: blur(3px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
+      padding: 22px;
+    }
+
+    /* Utility helpers */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+    .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; }
+    .text-sm { font-size: 13px; } .text-xs { font-size: 11.5px; }
+    .text-muted { color: var(--ink-muted); }
+    .w-full { width: 100%; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ============================================================
+       1. AUTH GATE SCREEN (Login & Register before entering app)
+  ============================================================ -->
+  <section id="auth-screen">
+    <div class="auth-grid">
+      <!-- Left Editorial Showcase -->
+      <div class="auth-showcase">
+        <div class="flex items-center gap-2">
+          <span class="stamp stamp-secondary">EDISI NO. 042</span>
+          <span class="stamp" id="auth-mode-badge">Mode Preview Lokal</span>
+        </div>
+        <h1 class="auth-brand-title">Rehat<br><span style="color:var(--secondary)">Sejenak.</span></h1>
+        <p style="font-size:16.5px; color:var(--ink-muted); max-width:400px; margin:0;">
+          Ruang kecil buat cerita harian, seduh kopi virtual, main 8 ball pool santai, dan dengerin vinyl hangat—tanpa terburu-buru.
+        </p>
+
+        <div class="auth-polaroids">
+          <div class="polaroid float-slow" style="position:absolute; left:4px; top:12px; width:168px; --rot:-3deg;">
+            <svg viewBox="0 0 160 110" width="100%" style="border-radius:2px; display:block;">
+              <rect width="160" height="110" fill="#EADBC5"/>
+              <circle cx="122" cy="30" r="18" fill="#D95D39" opacity="0.85"/>
+              <rect x="44" y="54" width="58" height="40" rx="6" fill="#2E4A3B"/>
+              <path d="M102 64 C116 64 116 82 102 82" fill="none" stroke="#2E4A3B" stroke-width="6"/>
+              <path d="M62 46 Q68 34 62 24" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round"/>
+              <path d="M78 46 Q84 34 78 24" fill="none" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="font-mono text-xs mt-2" style="text-align:center;">Kopi sore • 16:40</div>
+          </div>
+
+          <div class="polaroid float-slow" style="position:absolute; left:156px; top:38px; width:158px; --rot:4deg; animation-delay:0.8s;">
+            <svg viewBox="0 0 160 110" width="100%" style="border-radius:2px; display:block;">
+              <rect width="160" height="110" fill="#2B5B44"/>
+              <circle cx="80" cy="55" r="34" fill="#181614"/>
+              <circle cx="80" cy="55" r="13" fill="#FFFDF9"/>
+              <text x="80" y="60" text-anchor="middle" font-family="Space Mono" font-size="14" font-weight="700" fill="#181614">8</text>
+              <circle cx="34" cy="34" r="11" fill="#F6F1E7"/>
+              <circle cx="126" cy="82" r="11" fill="#D95D39"/>
+            </svg>
+            <div class="font-mono text-xs mt-2" style="text-align:center;">BREAK &amp; CHILL</div>
+          </div>
+
+          <div class="zine-card flex items-center gap-2" style="position:absolute; left:28px; bottom:-4px; padding:8px 12px; transform:rotate(-1deg);">
+            <div class="vinyl-disc-lg vinyl-spin playing" style="width:36px; height:36px; box-shadow:none; border-width:2px;">
+              <div style="width:12px; height:12px; border-radius:50%; background:var(--secondary); border:1.5px solid #fff;"></div>
+            </div>
+            <div>
+              <div style="font-size:11.5px; font-weight:800;">Hujan di Kafe Sore</div>
+              <div class="font-mono" style="font-size:9.5px; color:var(--ink-muted);">LO-FI • 82 BPM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Ticket Auth Card -->
+      <div class="zine-card" style="padding:24px;">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="font-serif italic" style="font-size:24px; font-weight:700;">Selamat datang.</div>
+            <div class="text-xs text-muted">Masuk cukup pakai username &amp; password.</div>
+          </div>
+          <button type="button" class="btn btn-icon" id="auth-theme-toggle" title="Ganti Tema">
+            <i data-lucide="moon" style="width:17px;height:17px;"></i>
+          </button>
+        </div>
+
+        <div class="auth-tab-bar">
+          <button type="button" class="auth-tab-btn active" data-auth-tab="login">Masuk</button>
+          <button type="button" class="auth-tab-btn" data-auth-tab="register">Daftar Baru</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="flex-col gap-3">
+          <div>
+            <label class="text-xs font-mono" style="display:block; margin-bottom:5px; font-weight:700;">USERNAME</label>
+            <input class="input" type="text" id="login-username" placeholder="contoh: raka_sore" required autocomplete="username" />
+          </div>
+          <div>
+            <label class="text-xs font-mono" style="display:block; margin-bottom:5px; font-weight:700;">PASSWORD</label>
+            <div style="position:relative;">
+              <input class="input" type="password" id="login-password" placeholder="Masukkan password" required autocomplete="current-password" style="padding-right:42px;" />
+              <button type="button" class="btn-ghost" data-toggle-pass="login-password" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); border:none; padding:4px; cursor:pointer;">
+                <i data-lucide="eye" style="width:17px;height:17px;"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-full mt-2" style="padding:11px;">
+            Masuk ke Ruang Rehat <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+          </button>
+          <div class="text-xs text-muted" style="text-align:center; margin-top:4px;">
+            Akun demo cepat: <code style="font-family:var(--font-mono); background:var(--bg-soft); padding:1px 5px; border-radius:4px;">nina_kafe</code> / <code style="font-family:var(--font-mono); background:var(--bg-soft); padding:1px 5px; border-radius:4px;">kopi123</code>
+          </div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="flex-col gap-3 hidden">
+          <div>
+            <label class="text-xs font-mono" style="display:block; margin-bottom:6px; font-weight:700;">FOTO PROFIL</label>
+            <div class="flex items-center gap-3">
+              <div style="position:relative; flex-shrink:0;">
+                <img id="reg-avatar-preview" src="" alt="Preview Avatar" style="width:58px; height:58px; border-radius:50%; border:2px solid var(--border); object-fit:cover; background:var(--bg-soft);" />
+              </div>
+              <div class="flex-col gap-2" style="flex:1;">
+                <label class="btn btn-sm" style="width:fit-content; cursor:pointer;">
+                  <i data-lucide="upload" style="width:14px;height:14px;"></i> Upload Foto
+                  <input type="file" id="reg-avatar-input" accept="image/*" class="hidden" />
+                </label>
+                <div class="avatar-presets" id="reg-avatar-presets"></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-mono" style="display:block; margin-bottom:5px; font-weight:700;">USERNAME</label>
+            <input class="input" type="text" id="reg-username" placeholder="huruf kecil, angka, garis bawah" required />
+          </div>
+          <div>
+            <label class="text-xs font-mono" style="display:block; margin-bottom:5px; font-weight:700;">NAMA PANGGILAN</label>
+            <input class="input" type="text" id="reg-displayname" placeholder="contoh: Dimas Pratama" required />
+          </div>
+          <div>
+            <label class="text-xs font-mono" style="display:block; margin-bottom:5px; font-weight:700;">PASSWORD</label>
+            <div style="position:relative;">
+              <input class="input" type="password" id="reg-password" placeholder="Minimal 4 karakter" required minlength="4" style="padding-right:42px;" />
+              <button type="button" class="btn-ghost" data-toggle-pass="reg-password" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); border:none; padding:4px; cursor:pointer;">
+                <i data-lucide="eye" style="width:17px;height:17px;"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-secondary w-full mt-2" style="padding:11px;">
+            Buat Akun &amp; Masuk <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MOBILE TOP BAR
+  ============================================================ -->
+  <header class="mobile-topbar hidden" id="mobile-topbar">
+    <div class="flex items-center gap-2">
+      <span class="font-serif italic" style="font-size:21px; font-weight:700;">Rehat <span style="color:var(--secondary)">Sejenak.</span></span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" class="btn btn-icon" id="mob-theme-toggle" title="Ganti Tema" style="width:34px;height:34px;">
+        <i data-lucide="moon" style="width:16px;height:16px;"></i>
+      </button>
+      <img id="mob-avatar-btn" src="" alt="Profil" style="width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);object-fit:cover;cursor:pointer;" />
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN 3-COLUMN APP SHELL
+  ============================================================ -->
+  <div id="app-shell">
+    <!-- LEFT STICKY SIDEBAR -->
+    <aside class="sidebar-left">
+      <div style="padding:6px 4px;">
+        <div class="stamp stamp-secondary mb-2">ZINE • NO. 042</div>
+        <div class="font-serif italic" style="font-size:28px; font-weight:700; line-height:1.05; transform:rotate(-1deg);">
+          Rehat<br><span style="color:var(--secondary)">Sejenak.</span>
+        </div>
+        <div class="text-xs text-muted mt-2" id="sidebar-backend-status">Mode Preview Lokal</div>
+      </div>
+
+      <nav class="nav-list" aria-label="Menu Utama">
+        <button type="button" class="nav-item active" data-tab="beranda"><i data-lucide="book-open" style="width:18px;height:18px;"></i> Beranda</button>
+        <button type="button" class="nav-item" data-tab="kafe"><i data-lucide="coffee" style="width:18px;height:18px;"></i> Kafe Seduh</button>
+        <button type="button" class="nav-item" data-tab="pool"><i data-lucide="circle-dot" style="width:18px;height:18px;"></i> 8 Ball Pool</button>
+        <button type="button" class="nav-item" data-tab="musik"><i data-lucide="disc-3" style="width:18px;height:18px;"></i> Musik</button>
+        <button type="button" class="nav-item" data-tab="profil"><i data-lucide="user" style="width:18px;height:18px;"></i> Profil</button>
+      </nav>
+
+      <div class="zine-card" style="padding:12px; margin-top:4px;">
+        <div class="flex items-center gap-2">
+          <img id="sidebar-avatar" src="" alt="Avatar" class="post-avatar" style="width:38px;height:38px;" />
+          <div style="min-width:0; flex:1;">
+            <div id="sidebar-displayname" style="font-weight:800; font-size:13.5px;" class="truncate">-</div>
+            <div id="sidebar-username" class="font-mono text-xs text-muted truncate">@-</div>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button type="button" class="btn btn-sm" id="sidebar-theme-toggle" style="flex:1;">
+            <i data-lucide="moon" style="width:14px;height:14px;"></i> Tema
+          </button>
+          <button type="button" class="btn btn-sm" id="sidebar-logout-btn" title="Keluar">
+            <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER MAIN WORKSPACE -->
+    <main class="main-stage">
+
+      <!-- ============ TAB 1: BERANDA ============ -->
+      <section id="tab-beranda" class="tab-panel active">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-serif italic" style="font-size:26px; margin:0; line-height:1.1;">Catatan Harian</h2>
+            <div class="text-xs text-muted">Tulis pendek, unggah foto, video, atau suara.</div>
+          </div>
+          <span class="stamp font-mono" id="feed-date-stamp"></span>
+        </div>
+
+        <!-- Composer -->
+        <div class="zine-card" style="padding:16px;">
+          <div class="flex gap-3">
+            <img id="composer-avatar" src="" alt="Avatar" class="post-avatar" />
+            <div style="flex:1; min-width:0;">
+              <textarea id="composer-text" class="textarea" placeholder="Tulis apa pun yang lewat di kepala…" rows="2"></textarea>
+
+              <!-- Media Preview Container -->
+              <div id="composer-media-preview" class="mt-2 hidden"></div>
+
+              <!-- Active Voice Recording Bar -->
+              <div id="voice-rec-panel" class="voice-player hidden" style="border-color:var(--danger); background:var(--secondary-soft);">
+                <span class="rec-dot"></span>
+                <span class="font-mono text-xs" style="font-weight:700;" id="voice-rec-timer">00:00</span>
+                <span class="text-xs text-muted" style="flex:1;">Merekam suara…</span>
+                <button type="button" class="btn btn-sm btn-secondary" id="voice-rec-stop">Stop</button>
+              </div>
+
+              <!-- Mood Selector -->
+              <div class="flex items-center gap-1 mt-3" style="flex-wrap:wrap;" id="composer-moods">
+                <button type="button" class="mood-pill active" data-mood="Tenang">Tenang</button>
+                <button type="button" class="mood-pill" data-mood="Ngopi">Ngopi</button>
+                <button type="button" class="mood-pill" data-mood="Overthinking">Overthinking</button>
+                <button type="button" class="mood-pill" data-mood="Bahagia">Bahagia</button>
+                <button type="button" class="mood-pill" data-mood="Lelah">Lelah</button>
+              </div>
+
+              <!-- Composer Action Bar -->
+              <div class="flex items-center justify-between mt-3" style="flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px dashed var(--divider);">
+                <div class="flex items-center gap-1" style="flex-wrap:wrap;">
+                  <label class="btn btn-sm" title="Tambah Foto" style="cursor:pointer;">
+                    <i data-lucide="image" style="width:14px;height:14px;"></i> Foto
+                    <input type="file" id="composer-image-input" accept="image/*" class="hidden" />
+                  </label>
+                  <label class="btn btn-sm" title="Tambah Video" style="cursor:pointer;">
+                    <i data-lucide="video" style="width:14px;height:14px;"></i> Video
+                    <input type="file" id="composer-video-input" accept="video/*" class="hidden" />
+                  </label>
+                  <button type="button" class="btn btn-sm" id="composer-voice-btn" title="Rekam Suara">
+                    <i data-lucide="mic" style="width:14px;height:14px;"></i> Suara
+                  </button>
+                  <label class="btn btn-sm btn-ghost" title="Unggah File Audio" style="cursor:pointer; padding:6px 8px;">
+                    <i data-lucide="paperclip" style="width:14px;height:14px;"></i>
+                    <input type="file" id="composer-audio-fallback" accept="audio/*" class="hidden" />
+                  </label>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button type="button" class="btn btn-sm" id="composer-privacy-btn" data-privacy="public" title="Status Privasi">
+                    <i data-lucide="globe" style="width:13px;height:13px;"></i> <span>Publik</span>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-primary" id="composer-submit-btn">
+                    Kirim
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-row" id="feed-filters">
+          <button type="button" class="pill active" data-filter="all">Semua</button>
+          <button type="button" class="pill" data-filter="text">Tulisan</button>
+          <button type="button" class="pill" data-filter="media">Foto &amp; Video</button>
+          <button type="button" class="pill" data-filter="voice">Suara</button>
+          <button type="button" class="pill" data-filter="mine">Punya Saya</button>
+        </div>
+
+        <!-- Feed List -->
+        <div id="feed-list"></div>
+      </section>
+
+      <!-- ============ TAB 2: KAFE SEDUH ============ -->
+      <section id="tab-kafe" class="tab-panel">
+        <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="font-serif italic" style="font-size:26px; margin:0; line-height:1.1;">Kafe Seduh</h2>
+            <div class="text-xs text-muted">Racik kopi favoritmu sesuai pesanan atau santai aja.</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="stamp stamp-accent" id="cafe-score-badge">SKOR: 0</span>
+            <span class="stamp" id="cafe-cups-badge">0 CUP</span>
+          </div>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="flex gap-2 mb-3">
+          <button type="button" class="pill active" id="cafe-mode-order">Mode Pesanan</button>
+          <button type="button" class="pill" id="cafe-mode-chill">Mode Santai</button>
+        </div>
+
+        <div class="cafe-grid">
+          <!-- Left: Cup Visual & Order Ticket -->
+          <div class="flex-col gap-3">
+            <!-- Customer Order Ticket -->
+            <div class="zine-card" id="cafe-ticket-card" style="padding:14px;">
+              <div class="flex items-center justify-between mb-2">
+                <span class="stamp stamp-secondary" id="cafe-ticket-no">TIKET #01</span>
+                <span class="font-mono text-xs" style="font-weight:700;" id="cafe-timer">45d</span>
+              </div>
+              <div id="cafe-order-title" class="font-serif italic" style="font-size:20px; font-weight:700;">Es Kopi Susu Gula Aren</div>
+              <div id="cafe-order-checklist" class="flex gap-1 mt-2" style="flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Interactive Cup Stage -->
+            <div class="zine-card" style="padding:14px;">
+              <div class="cup-stage">
+                <!-- Steam for hot cup -->
+                <div id="cup-steam" class="hidden" style="position:relative; width:70px; height:40px; margin-bottom:-4px;">
+                  <div class="steam-line" style="left:8px; animation-delay:0s;"></div>
+                  <div class="steam-line" style="left:30px; animation-delay:0.8s;"></div>
+                  <div class="steam-line" style="left:50px; animation-delay:1.6s;"></div>
+                </div>
+
+                <div class="cup-handle" id="cup-handle"></div>
+                <div class="cup-vessel glass" id="cup-vessel">
+                  <div class="cup-layer" id="layer-milk" style="height:0%; background:#F3E5CE;"></div>
+                  <div class="cup-layer" id="layer-espresso" style="height:0%; background:#4A2C1D;"></div>
+                  <div class="cup-layer" id="layer-foam" style="height:0%; background:rgba(255,250,240,0.92);"></div>
+                  <div class="cup-ice-container" id="cup-ice"></div>
+                  <svg class="cup-drizzle" id="cup-drizzle" viewBox="0 0 120 28" preserveAspectRatio="none">
+                    <path d="M4 14 Q20 2 36 14 T68 14 T100 14 T118 10" fill="none" stroke="#8C4E27" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="cup-coaster"></div>
+              </div>
+
+              <div class="flex gap-2 mt-3">
+                <button type="button" class="btn btn-primary" id="cafe-serve-btn" style="flex:1;">
+                  <i data-lucide="bell" style="width:15px;height:15px;"></i> Sajikan!
+                </button>
+                <button type="button" class="btn" id="cafe-reset-btn">
+                  <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i> Ulang
+                </button>
+              </div>
+              <div id="cafe-result-msg" class="text-sm mt-2" style="text-align:center; font-weight:700; min-height:22px;"></div>
+            </div>
+          </div>
+
+          <!-- Right: Ingredients Bar -->
+          <div class="zine-card" style="padding:16px; display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <div class="font-mono text-xs text-muted mb-2" style="font-weight:700;">1. PILIH GELAS</div>
+              <div class="ing-grid">
+                <button type="button" class="ing-btn active" data-cup="glass">Kaca Es</button>
+                <button type="button" class="ing-btn" data-cup="ceramic">Keramik Panas</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-mono text-xs text-muted mb-2" style="font-weight:700;">2. ES BATU</div>
+              <button type="button" class="ing-btn w-full" id="cafe-ice-btn">
+                <i data-lucide="snowflake" style="width:14px;height:14px;"></i> Tambah / Hapus Es Batu
+              </button>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs text-muted" style="font-weight:700;">3. ESPRESSO SHOT</span>
+                <span class="font-mono text-xs" id="cafe-espresso-val">0 / 2 shot</span>
+              </div>
+              <button type="button" class="btn btn-secondary w-full" id="cafe-espresso-btn">
+                <i data-lucide="droplet" style="width:15px;height:15px;"></i> Tuang Espresso Shot
+              </button>
+            </div>
+
+            <div>
+              <div class="font-mono text-xs text-muted mb-2" style="font-weight:700;">4. PILIH SUSU</div>
+              <div class="ing-grid">
+                <button type="button" class="ing-btn" data-milk="fullcream">Full Cream</button>
+                <button type="button" class="ing-btn" data-milk="oat">Oat Milk</button>
+                <button type="button" class="ing-btn" data-milk="matcha">Matcha</button>
+                <button type="button" class="ing-btn" data-milk="cokelat">Cokelat</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-mono text-xs text-muted mb-2" style="font-weight:700;">5. SIRUP &amp; TOPPING</div>
+              <div class="ing-grid">
+                <button type="button" class="ing-btn" data-syrup="aren">Gula Aren</button>
+                <button type="button" class="ing-btn" data-syrup="vanilla">Vanilla</button>
+                <button type="button" class="ing-btn" data-syrup="caramel">Caramel</button>
+                <button type="button" class="ing-btn" data-syrup="cinnamon">Kayu Manis</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 3: 8 BALL POOL ============ -->
+      <section id="tab-pool" class="tab-panel">
+        <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="font-serif italic" style="font-size:26px; margin:0; line-height:1.1;">8 Ball Pool</h2>
+            <div class="text-xs text-muted">Tarik dari bola putih (mouse atau sentuh) lalu lepas untuk menembak.</div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-sm" id="pool-sfx-toggle">
+              <i data-lucide="volume-2" style="width:14px;height:14px;"></i> SFX
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" id="pool-newgame-btn">
+              <i data-lucide="rotate-cw" style="width:14px;height:14px;"></i> Main Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Strip -->
+        <div class="zine-card flex items-center justify-between mb-3" style="padding:10px 14px; flex-wrap:wrap; gap:10px;">
+          <div class="flex items-center gap-4">
+            <div>
+              <div class="font-mono text-xs text-muted">SKOR</div>
+              <div class="font-mono" style="font-size:18px; font-weight:700; color:var(--accent);" id="pool-score">0</div>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-muted">MASUK</div>
+              <div class="font-mono" style="font-size:18px; font-weight:700;" id="pool-potted">0/15</div>
+            </div>
+            <div>
+              <div class="font-mono text-xs text-muted">STREAK</div>
+              <div class="font-mono" style="font-size:18px; font-weight:700; color:var(--secondary);" id="pool-streak">x0</div>
+            </div>
+          </div>
+          <div style="min-width:130px; flex:1; max-width:200px;">
+            <div class="flex justify-between font-mono text-xs text-muted mb-1">
+              <span>POWER</span><span id="pool-power-pct">0%</span>
+            </div>
+            <div class="power-meter"><div class="power-fill" id="pool-power-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Table Frame -->
+        <div class="pool-frame">
+          <canvas id="pool-canvas" width="760" height="400"></canvas>
+          <div id="pool-overlay" class="hidden" style="position:absolute; inset:14px; border-radius:10px; background:rgba(22,20,18,0.82); color:#FFFDF9; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;">
+            <div class="stamp stamp-secondary mb-2" id="pool-end-badge">RONDE SELESAI</div>
+            <div class="font-serif italic" style="font-size:30px; font-weight:700;" id="pool-end-title">Mantap!</div>
+            <div class="font-mono mt-2" style="font-size:22px;" id="pool-end-score">0 PTS</div>
+            <button type="button" class="btn btn-secondary mt-4" id="pool-save-replay-btn">
+              Simpan Skor &amp; Main Lagi
+            </button>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="zine-card mt-4" style="padding:16px;">
+          <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap; gap:8px;">
+            <div class="flex items-center gap-2">
+              <i data-lucide="trophy" style="width:18px;height:18px; color:var(--gold);"></i>
+              <h3 class="font-serif italic" style="margin:0; font-size:20px;">Papan Top Skor</h3>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" class="pill active" id="lb-filter-all" style="padding:4px 11px; font-size:11.5px;">Semua</button>
+              <button type="button" class="pill" id="lb-filter-mine" style="padding:4px 11px; font-size:11.5px;">Skor Saya</button>
+            </div>
+          </div>
+          <div id="pool-leaderboard-list" class="flex-col gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 4: MUSIK (VINYL DECK) ============ -->
+      <section id="tab-musik" class="tab-panel">
+        <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="font-serif italic" style="font-size:26px; margin:0; line-height:1.1;">Meja Vinyl Lo-Fi</h2>
+            <div class="text-xs text-muted">Musik tetap berputar walau kamu pindah tab.</div>
+          </div>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            <i data-lucide="folder-plus" style="width:14px;height:14px;"></i> Putar File Audio Sendiri
+            <input type="file" id="music-upload-input" accept="audio/*" class="hidden" />
+          </label>
+        </div>
+
+        <div class="zine-card" style="padding:18px;">
+          <div class="vinyl-deck-wrap">
+            <!-- Animated Tonearm SVG -->
+            <svg class="tonearm" id="music-tonearm" viewBox="0 0 90 14">
+              <circle cx="78" cy="7" r="6" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>
+              <line x1="72" y1="7" x2="10" y2="7" stroke="var(--ink-muted)" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="2" y="3" width="12" height="8" rx="2" fill="var(--secondary)" stroke="var(--border)" stroke-width="1"/>
+            </svg>
+
+            <div class="vinyl-disc-lg vinyl-spin" id="music-vinyl-lg">
+              <div class="vinyl-label-lg" id="music-vinyl-label">
+                <span>REHAT</span>
+                <span style="opacity:0.85;">SIDE A</span>
+              </div>
+              <div class="vinyl-spindle"></div>
+            </div>
+
+            <div style="text-align:center; margin-top:16px;">
+              <div class="font-serif italic" style="font-size:24px; font-weight:700;" id="music-track-title">Hujan di Kafe Sore</div>
+              <div class="font-mono text-xs text-muted" id="music-track-meta">LO-FI • 82 BPM • SINTESIS HANGAT</div>
+            </div>
+
+            <!-- Live Visualizer -->
+            <canvas id="music-visualizer" width="420" height="52" style="width:100%; max-width:420px; height:52px; margin-top:12px; border-radius:8px; background:var(--bg-soft); border:1px solid var(--divider);"></canvas>
+
+            <!-- Transport Controls -->
+            <div class="flex items-center gap-3 mt-4">
+              <button type="button" class="btn btn-icon" id="music-prev-btn" title="Sebelumnya">
+                <i data-lucide="skip-back" style="width:17px;height:17px;"></i>
+              </button>
+              <button type="button" class="btn btn-primary" id="music-play-btn" style="width:54px; height:54px; border-radius:50%; padding:0;">
+                <i data-lucide="play" style="width:22px;height:22px;"></i>
+              </button>
+              <button type="button" class="btn btn-icon" id="music-next-btn" title="Berikutnya">
+                <i data-lucide="skip-forward" style="width:17px;height:17px;"></i>
+              </button>
+            </div>
+
+            <!-- Volume & Ambient Controls -->
+            <div style="width:100%; max-width:400px; margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+              <div>
+                <div class="flex justify-between font-mono text-xs text-muted mb-1">
+                  <span>VOLUME</span><span id="music-vol-pct">70%</span>
+                </div>
+                <input type="range" id="music-vol-slider" min="0" max="100" value="70" style="width:100%; accent-color:var(--accent);" />
+              </div>
+              <div>
+                <div class="flex justify-between font-mono text-xs text-muted mb-1">
+                  <span>HUJAN &amp; CRACKLE</span><span id="music-rain-pct">35%</span>
+                </div>
+                <input type="range" id="music-rain-slider" min="0" max="100" value="35" style="width:100%; accent-color:var(--secondary);" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Tracklist -->
+          <div style="border-top:1.5px dashed var(--divider); padding-top:14px; margin-top:8px;">
+            <div class="font-mono text-xs text-muted mb-2" style="font-weight:700;">DAFTAR PUTAR</div>
+            <div id="music-tracklist" class="flex-col gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 5: PROFIL & PENGATURAN ============ -->
+      <section id="tab-profil" class="tab-panel">
+        <h2 class="font-serif italic" style="font-size:26px; margin:0 0 12px; line-height:1.1;">Profil &amp; Pengaturan</h2>
+
+        <!-- Profile Card -->
+        <div class="zine-card" style="padding:18px;">
+          <div class="flex items-center gap-4" style="flex-wrap:wrap;">
+            <div style="position:relative;">
+              <img id="prof-avatar-preview" src="" alt="Foto Profil" style="width:76px;height:76px;border-radius:50%;border:2px solid var(--border);object-fit:cover;background:var(--bg-soft);" />
+              <label class="btn btn-icon btn-secondary" title="Ganti Foto" style="position:absolute; right:-4px; bottom:-4px; width:30px; height:30px; cursor:pointer;">
+                <i data-lucide="camera" style="width:14px;height:14px;"></i>
+                <input type="file" id="prof-avatar-input" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <div style="flex:1; min-width:180px;">
+              <div class="stamp mb-1" id="prof-username-badge">@-</div>
+              <div class="font-serif italic" style="font-size:22px; font-weight:700;" id="prof-displayname-heading">-</div>
+              <div class="text-sm text-muted" id="prof-bio-preview">Belum ada bio singkat.</div>
+            </div>
+          </div>
+
+          <!-- Stats Strip -->
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; padding-top:14px; border-top:1.5px dashed var(--divider); text-align:center;">
+            <div>
+              <div class="font-mono" style="font-size:20px; font-weight:700;" id="stat-posts">0</div>
+              <div class="text-xs text-muted">Catatan</div>
+            </div>
+            <div>
+              <div class="font-mono" style="font-size:20px; font-weight:700; color:var(--accent);" id="stat-cups">0</div>
+              <div class="text-xs text-muted">Kopi Diseduh</div>
+            </div>
+            <div>
+              <div class="font-mono" style="font-size:20px; font-weight:700; color:var(--secondary);" id="stat-pool">0</div>
+              <div class="text-xs text-muted">Top Pool</div>
+            </div>
+          </div>
+
+          <!-- Edit Profile Form -->
+          <form id="prof-edit-form" class="flex-col gap-3 mt-4" style="padding-top:14px; border-top:1.5px dashed var(--divider);">
+            <div>
+              <label class="text-xs font-mono" style="font-weight:700; display:block; margin-bottom:4px;">NAMA PANGGILAN</label>
+              <input class="input" type="text" id="prof-edit-name" required />
+            </div>
+            <div>
+              <label class="text-xs font-mono" style="font-weight:700; display:block; margin-bottom:4px;">BIO SINGKAT</label>
+              <input class="input" type="text" id="prof-edit-bio" placeholder="Suka kopi susu & musik hujan…" />
+            </div>
+            <div class="flex gap-2" style="flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary btn-sm">Simpan Profil</button>
+              <button type="button" class="btn btn-sm" id="prof-theme-btn">Ganti Tema</button>
+              <button type="button" class="btn btn-sm" id="prof-export-btn">Export JSON</button>
+              <button type="button" class="btn btn-sm" id="prof-logout-btn" style="color:var(--danger);">Keluar</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Supabase Backend Connection Card -->
+        <div class="zine-card mt-4" style="padding:18px;">
+          <div class="flex items-center justify-between mb-2" style="flex-wrap:wrap; gap:8px;">
+            <div class="flex items-center gap-2">
+              <i data-lucide="database" style="width:18px;height:18px;"></i>
+              <h3 class="font-serif italic" style="margin:0; font-size:19px;">Koneksi Supabase</h3>
+            </div>
+            <span class="stamp" id="prof-backend-badge">Mode Preview Lokal</span>
+          </div>
+          <p class="text-xs text-muted" style="margin:0 0 12px;">
+            Aplikasi otomatis membaca <code class="font-mono">/api/config</code> di Vercel. Atau kamu bisa tempel URL &amp; Anon Key Supabase langsung di sini untuk mencoba live.
+          </p>
+          <form id="supabase-config-form" class="flex-col gap-2">
+            <input class="input" type="url" id="sb-url-input" placeholder="https://xxxx.supabase.co" />
+            <input class="input" type="text" id="sb-key-input" placeholder="Supabase Anon / Publishable Key" />
+            <div class="flex gap-2 mt-1">
+              <button type="submit" class="btn btn-sm btn-primary">Simpan &amp; Hubungkan</button>
+              <button type="button" class="btn btn-sm" id="sb-reset-btn">Reset ke Lokal</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RIGHT STICKY POCKET RAIL -->
+    <aside class="rail-right">
+      <!-- Vinyl Mini Player -->
+      <div class="zine-card" style="padding:14px;">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-xs text-muted" style="font-weight:700;">VINYL PLAYER</span>
+          <span class="stamp stamp-accent" style="font-size:9.5px;" id="mini-music-status">PAUSED</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="vinyl-disc-lg vinyl-spin" id="mini-vinyl-disc" style="width:52px; height:52px; flex-shrink:0; box-shadow:none; border-width:2px;">
+            <div style="width:18px; height:18px; border-radius:50%; background:var(--secondary); border:1.5px solid #fff;"></div>
+          </div>
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:800; font-size:13px;" class="truncate" id="mini-music-title">Hujan di Kafe Sore</div>
+            <div class="font-mono text-xs text-muted" id="mini-music-meta">82 BPM</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 mt-3">
+          <button type="button" class="btn btn-sm btn-primary" id="mini-play-btn" style="flex:1;">
+            <i data-lucide="play" style="width:14px;height:14px;"></i> Putar
+          </button>
+          <button type="button" class="btn btn-sm" id="mini-next-btn" title="Track Berikutnya">
+            <i data-lucide="skip-forward" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Mood Check-in -->
+      <div class="zine-card" style="padding:14px;">
+        <div class="font-serif italic" style="font-size:17px; font-weight:700; margin-bottom:4px;">Gimana harimu?</div>
+        <div class="text-xs text-muted mb-2">Pilih mood buat check-in hari ini.</div>
+        <div class="flex gap-1" style="flex-wrap:wrap;" id="daily-mood-pills">
+          <button type="button" class="mood-pill" data-checkin="Tenang">Tenang</button>
+          <button type="button" class="mood-pill" data-checkin="Ngopi">Ngopi</button>
+          <button type="button" class="mood-pill" data-checkin="Produktif">Produktif</button>
+          <button type="button" class="mood-pill" data-checkin="Lelah">Lelah</button>
+          <button type="button" class="mood-pill" data-checkin="Overthinking">Overthinking</button>
+        </div>
+        <div class="text-xs mt-2 font-mono" id="daily-mood-status" style="color:var(--accent);"></div>
+      </div>
+
+      <!-- Mini Top 5 Pool Leaderboard -->
+      <div class="zine-card" style="padding:14px;">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-serif italic" style="font-size:17px; font-weight:700;">Top Pool</span>
+          <button type="button" class="btn-ghost text-xs" style="border:none; cursor:pointer; font-weight:700; color:var(--secondary);" onclick="switchTab('pool')">Lihat</button>
+        </div>
+        <div id="mini-leaderboard-list" class="flex-col gap-2"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MOBILE FLOATING MUSIC PILL -->
+  <div class="mobile-floating-music" id="mob-music-pill">
+    <div class="vinyl-disc-lg vinyl-spin" id="mob-vinyl-disc" style="width:32px;height:32px;flex-shrink:0;box-shadow:none;border-width:1.5px;">
+      <div style="width:11px;height:11px;border-radius:50%;background:var(--secondary);"></div>
+    </div>
+    <div style="flex:1; min-width:0; cursor:pointer;" onclick="switchTab('musik')">
+      <div style="font-size:12.5px; font-weight:800;" class="truncate" id="mob-music-title">Hujan di Kafe Sore</div>
+      <div class="font-mono" style="font-size:10px; color:var(--ink-muted);" id="mob-music-sub">Lo-Fi Deck</div>
+    </div>
+    <button type="button" class="btn btn-icon btn-primary" id="mob-play-btn" style="width:34px;height:34px;">
+      <i data-lucide="play" style="width:15px;height:15px;"></i>
+    </button>
+    <button type="button" class="btn btn-icon" id="mob-next-btn" style="width:32px;height:32px;">
+      <i data-lucide="skip-forward" style="width:14px;height:14px;"></i>
+    </button>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-bottomnav" aria-label="Navigasi Bawah">
+    <button type="button" class="mob-nav-btn active" data-tab="beranda"><i data-lucide="book-open" style="width:19px;height:19px;"></i>Beranda</button>
+    <button type="button" class="mob-nav-btn" data-tab="kafe"><i data-lucide="coffee" style="width:19px;height:19px;"></i>Kafe</button>
+    <button type="button" class="mob-nav-btn" data-tab="pool"><i data-lucide="circle-dot" style="width:19px;height:19px;"></i>Pool</button>
+    <button type="button" class="mob-nav-btn" data-tab="musik"><i data-lucide="disc-3" style="width:19px;height:19px;"></i>Musik</button>
+    <button type="button" class="mob-nav-btn" data-tab="profil"><i data-lucide="user" style="width:19px;height:19px;"></i>Profil</button>
+  </nav>
+
+  <!-- ============================================================
+       APPLICATION JAVASCRIPT
+  ============================================================ -->
+  <script>
+    /* ============================================================
+       1. UTILITIES, AVATAR PRESETS & XSS ESCAPING
+    ============================================================ */
+    const escapeHtml = (str = '') =>
+      String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+
+    function makeAvatarSvg(bg, shirt, face, accent) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect width="100" height="100" fill="${bg}"/>
+        <circle cx="50" cy="40" r="19" fill="${face}"/>
+        <path d="M20 96 C20 68 80 68 80 96 Z" fill="${shirt}"/>
+        <circle cx="43" cy="39" r="2.6" fill="#1F1B18"/>
+        <circle cx="57" cy="39" r="2.6" fill="#1F1B18"/>
+        <path d="M44 47 Q50 52 56 47" fill="none" stroke="#1F1B18" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M31 35 Q50 14 69 35 Q62 24 50 25 Q38 24 31 35 Z" fill="${accent}"/>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const AVATAR_PRESETS = [
+      makeAvatarSvg('#E9DFCF', '#2E4A3B', '#F4C9A5', '#2A221E'),
+      makeAvatarSvg('#FCEAE3', '#D95D39', '#E6B38B', '#4A3123'),
+      makeAvatarSvg('#E3EDE7', '#4B2E1E', '#F7D3B5', '#1F1B18'),
+      makeAvatarSvg('#EFE4D1', '#6E6259', '#D9A17A', '#2E2520')
+    ];
+
+    // Pre-seeded inline SVG Polaroid illustrations (zero broken external images!)
+    const SAMPLE_POLAROID_COFFEE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+        <rect width="600" height="360" fill="#EADBC5"/>
+        <rect x="0" y="250" width="600" height="110" fill="#C9B293"/>
+        <circle cx="470" cy="88" r="46" fill="#D95D39" opacity="0.88"/>
+        <rect x="210" y="138" width="160" height="130" rx="18" fill="#2E4A3B" stroke="#1F1B18" stroke-width="5"/>
+        <path d="M370 164 C412 164 412 228 370 228" fill="none" stroke="#1F1B18" stroke-width="10"/>
+        <ellipse cx="290" cy="142" rx="76" ry="16" fill="#6F442B" stroke="#1F1B18" stroke-width="4"/>
+        <ellipse cx="290" cy="142" rx="54" ry="8" fill="#E9D6BE"/>
+        <path d="M250 112 Q265 82 250 56" fill="none" stroke="#FFFDF9" stroke-width="7" stroke-linecap="round"/>
+        <path d="M294 108 Q312 76 294 46" fill="none" stroke="#FFFDF9" stroke-width="7" stroke-linecap="round"/>
+        <path d="M332 114 Q346 86 332 62" fill="none" stroke="#FFFDF9" stroke-width="7" stroke-linecap="round"/>
+        <rect x="172" y="268" width="236" height="16" rx="8" fill="#8B5E3C" stroke="#1F1B18" stroke-width="4"/>
+      </svg>`
+    );
+
+    const SAMPLE_POLAROID_RAIN = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+        <rect width="600" height="360" fill="#24302C"/>
+        <rect x="70" y="42" width="460" height="276" rx="10" fill="#32443E" stroke="#F1E8DA" stroke-width="6"/>
+        <line x1="300" y1="42" x2="300" y2="318" stroke="#F1E8DA" stroke-width="6"/>
+        <circle cx="195" cy="130" r="34" fill="#E87A54" opacity="0.35"/>
+        <circle cx="420" cy="210" r="46" fill="#F1E8DA" opacity="0.22"/>
+        <g stroke="#B8D4C8" stroke-width="3" stroke-linecap="round" opacity="0.7">
+          <line x1="120" y1="70" x2="108" y2="120"/><line x1="170" y1="160" x2="158" y2="210"/>
+          <line x1="250" y1="90" x2="238" y2="140"/><line x1="350" y1="70" x2="338" y2="120"/>
+          <line x1="410" y1="130" x2="398" y2="180"/><line x1="480" y1="80" x2="468" y2="130"/>
+        </g>
+        <text x="300" y="346" text-anchor="middle" font-family="Space Mono, monospace" font-size="16" fill="#F1E8DA">21:14 WIB • HUJAN DI LUAR</text>
+      </svg>`
+    );
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      if (window.gsap) {
+        gsap.from(el, { y: -16, opacity: 0, duration: 0.28, ease: 'power2.out' });
+      }
+      setTimeout(() => {
+        if (window.gsap) {
+          gsap.to(el, { opacity: 0, x: 24, duration: 0.22, onComplete: () => el.remove() });
+        } else { el.remove(); }
+      }, 3200);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (_) {}
+      }
+    }
+
+    function formatRelativeTime(iso) {
+      const diff = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diff < 60) return `${diff}d lalu`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m lalu`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}j lalu`;
+      return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    }
+
+    async function sha256(text) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        return 'fallback_' + btoa(text);
+      }
+    }
+
+    /* ============================================================
+       2. DUAL-MODE BACKEND (Supabase Live vs Local Demo Mode)
+    ============================================================ */
+    const LS_KEYS = {
+      DB: 'rehat_sejenak_local_db_v1',
+      SESSION: 'rehat_sejenak_session_v1',
+      THEME: 'rehat_sejenak_theme',
+      SB_CFG: 'rehat_supabase_config'
+    };
+
+    const APP_STATE = {
+      mode: 'local', // 'local' | 'supabase'
+      supabase: null,
+      user: null,
+      posts: [],
+      leaderboard: [],
+      activeFilter: 'all',
+      activeMood: 'Tenang',
+      composerPrivacy: 'public',
+      composerMedia: null, // { type: 'image'|'video'|'audio', url, file? }
+      sfxEnabled: true
+    };
+
+    function seedLocalDB() {
+      const now = Date.now();
+      return {
+        users: [
+          {
+            id: 'u_nina', username: 'nina_kafe', display_name: 'Nina Larasati',
+            bio: 'Pecinta es kopi susu gula aren & hujan sore.',
+            avatar_url: AVATAR_PRESETS[0],
+            password_hash: 'preseed_kopi123',
+            cups_brewed: 12, barista_score: 1450
+          },
+          {
+            id: 'u_raka', username: 'raka_sore', display_name: 'Raka Mahendra',
+            bio: 'Kolektor vinyl bekas & pemain pool amatir.',
+            avatar_url: AVATAR_PRESETS[1],
+            password_hash: 'preseed_kopi123',
+            cups_brewed: 7, barista_score: 820
+          },
+          {
+            id: 'u_tara', username: 'tara_senja', display_name: 'Tara Wijaya',
+            bio: 'Mencatat hal-hal kecil biar gak gampang lupa.',
+            avatar_url: AVATAR_PRESETS[2],
+            password_hash: 'preseed_kopi123',
+            cups_brewed: 5, barista_score: 640
+          }
+        ],
+        posts: [
+          {
+            id: 'p_1', user_id: 'u_nina', username: 'nina_kafe', display_name: 'Nina Larasati',
+            avatar_url: AVATAR_PRESETS[0],
+            content: 'Sore ini akhirnya sempet duduk di pojokan kafe favorit tanpa buka laptop. Ternyata segelas kopi hangat dan 15 menit tanpa notifikasi udah cukup buat nge-reset kepala.',
+            mood: 'Ngopi', privacy: 'public',
+            media_type: 'image', media_url: SAMPLE_POLAROID_COFFEE,
+            likes: ['u_raka', 'u_tara'],
+            replies: [
+              { id: 'r_1', user_id: 'u_raka', username: 'raka_sore', display_name: 'Raka Mahendra', avatar_url: AVATAR_PRESETS[1], content: 'Valid banget! Kadang cuma butuh diem sebentar sambil liat uap kopi.', created_at: new Date(now - 2400 * 1000).toISOString() }
+            ],
+            created_at: new Date(now - 3600 * 1000).toISOString()
+          },
+          {
+            id: 'p_2', user_id: 'u_raka', username: 'raka_sore', display_name: 'Raka Mahendra',
+            avatar_url: AVATAR_PRESETS[1],
+            content: 'Hujan lagi di luar. Lagu vinyl di tab Musik pas banget buat nemenin ngerjain catatan malam ini.',
+            mood: 'Tenang', privacy: 'public',
+            media_type: 'image', media_url: SAMPLE_POLAROID_RAIN,
+            likes: ['u_nina'],
+            replies: [],
+            created_at: new Date(now - 12000 * 1000).toISOString()
+          },
+          {
+            id: 'p_3', user_id: 'u_tara', username: 'tara_senja', display_name: 'Tara Wijaya',
+            avatar_url: AVATAR_PRESETS[2],
+            content: 'Reminder buat diri sendiri: gak semua hal harus selesai hari ini. Pelan-pelan aja asal tetap jalan.',
+            mood: 'Overthinking', privacy: 'public',
+            media_type: null, media_url: null,
+            likes: ['u_nina', 'u_raka'],
+            replies: [],
+            created_at: new Date(now - 28000 * 1000).toISOString()
+          },
+          {
+            id: 'p_4', user_id: 'u_nina', username: 'nina_kafe', display_name: 'Nina Larasati',
+            avatar_url: AVATAR_PRESETS[0],
+            content: 'Baru dapet streak 3 di 8 Ball Pool! Ada yang bisa kalahin skor aku gak?',
+            mood: 'Bahagia', privacy: 'public',
+            media_type: null, media_url: null,
+            likes: [],
+            replies: [],
+            created_at: new Date(now - 54000 * 1000).toISOString()
+          }
+        ],
+        pool_scores: [
+          { id: 's_1', user_id: 'u_raka', username: 'raka_sore', avatar_url: AVATAR_PRESETS[1], score: 950, balls_potted: 7, created_at: new Date(now - 7200 * 1000).toISOString() },
+          { id: 's_2', user_id: 'u_nina', username: 'nina_kafe', avatar_url: AVATAR_PRESETS[0], score: 750, balls_potted: 6, created_at: new Date(now - 18000 * 1000).toISOString() },
+          { id: 's_3', user_id: 'u_tara', username: 'tara_senja', avatar_url: AVATAR_PRESETS[2], score: 500, balls_potted: 4, created_at: new Date(now - 36000 * 1000).toISOString() }
+        ]
+      };
+    }
+
+    function getLocalDB() {
+      try {
+        const raw = localStorage.getItem(LS_KEYS.DB);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      const seeded = seedLocalDB();
+      localStorage.setItem(LS_KEYS.DB, JSON.stringify(seeded));
+      return seeded;
+    }
+
+    function saveLocalDB(db) {
+      localStorage.setItem(LS_KEYS.DB, JSON.stringify(db));
+    }
+
+    async function initBackend() {
+      let cfg = null;
+      // 1. Check Vercel serverless config endpoint
+      try {
+        const res = await fetch('/api/config', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.supabaseUrl && data.supabaseAnonKey) cfg = data;
+        }
+      } catch (_) {}
+
+      // 2. Check window.REHAT_CONFIG or localStorage override
+      if (!cfg && window.REHAT_CONFIG?.supabaseUrl && window.REHAT_CONFIG?.supabaseAnonKey) {
+        cfg = window.REHAT_CONFIG;
+      }
+      if (!cfg) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(LS_KEYS.SB_CFG) || 'null');
+          if (saved?.supabaseUrl && saved?.supabaseAnonKey) cfg = saved;
+        } catch (_) {}
+      }
+
+      if (cfg && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          APP_STATE.supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+          APP_STATE.mode = 'supabase';
+          document.getElementById('sb-url-input').value = cfg.supabaseUrl;
+          document.getElementById('sb-key-input').value = cfg.supabaseAnonKey;
+        } catch (err) {
+          console.warn('Supabase init fallback to local:', err);
+          APP_STATE.mode = 'local';
+        }
+      } else {
+        APP_STATE.mode = 'local';
+      }
+      updateBackendBadges();
+    }
+
+    function updateBackendBadges() {
+      const label = APP_STATE.mode === 'supabase' ? 'Supabase Live' : 'Mode Preview Lokal';
+      const cls = APP_STATE.mode === 'supabase' ? 'stamp stamp-accent' : 'stamp';
+      ['auth-mode-badge', 'prof-backend-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = label; el.className = cls; }
+      });
+      const side = document.getElementById('sidebar-backend-status');
+      if (side) side.textContent = label;
+    }
+
+    /* ============================================================
+       3. THEME MANAGEMENT
+    ============================================================ */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(LS_KEYS.THEME, theme);
+      refreshIcons();
+    }
+
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(curr === 'light' ? 'dark' : 'light');
+    }
+
+    /* ============================================================
+       4. AUTH LOGIC (Username + Password only, NO email shown)
+    ============================================================ */
+    let selectedRegAvatar = AVATAR_PRESETS[0];
+
+    function setupAuthUI() {
+      const preview = document.getElementById('reg-avatar-preview');
+      preview.src = selectedRegAvatar;
+
+      const presetsWrap = document.getElementById('reg-avatar-presets');
+      presetsWrap.innerHTML = '';
+      AVATAR_PRESETS.forEach((src, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'avatar-preset' + (i === 0 ? ' selected' : '');
+        btn.innerHTML = `<img src="${src}" alt="Preset ${i + 1}" />`;
+        btn.addEventListener('click', () => {
+          selectedRegAvatar = src;
+          preview.src = src;
+          presetsWrap.querySelectorAll('.avatar-preset').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+        presetsWrap.appendChild(btn);
+      });
+
+      document.getElementById('reg-avatar-input').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          selectedRegAvatar = ev.target.result;
+          preview.src = selectedRegAvatar;
+          presetsWrap.querySelectorAll('.avatar-preset').forEach(b => b.classList.remove('selected'));
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Auth tab toggle
+      document.querySelectorAll('[data-auth-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-auth-tab');
+          document.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('login-form').classList.toggle('hidden', target !== 'login');
+          document.getElementById('register-form').classList.toggle('hidden', target !== 'register');
+        });
+      });
+
+      // Show/hide password
+      document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.getAttribute('data-toggle-pass'));
+          input.type = input.type === 'password' ? 'text' : 'password';
+        });
+      });
+
+      // Login submit
+      document.getElementById('login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+        const password = document.getElementById('login-password').value;
+        if (!username || !password) return showToast('Isi username & password dulu ya.', 'error');
+
+        if (APP_STATE.mode === 'supabase') {
+          try {
+            const email = `${username}@rehatsejenak.local`;
+            const { data, error } = await APP_STATE.supabase.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            const { data: prof } = await APP_STATE.supabase.from('profiles').select('*').eq('id', data.user.id).single();
+            APP_STATE.user = prof || { id: data.user.id, username, display_name: username, avatar_url: AVATAR_PRESETS[0], bio: '', cups_brewed: 0, barista_score: 0 };
+            enterApp();
+            return;
+          } catch (err) {
+            return showToast(err.message || 'Gagal masuk ke Supabase.', 'error');
+          }
+        }
+
+        // Local mode
+        const db = getLocalDB();
+        const user = db.users.find(u => u.username === username);
+        if (!user) return showToast('Username tidak ditemukan.', 'error');
+        const hash = await sha256(password);
+        const valid = (user.password_hash === 'preseed_kopi123' && password === 'kopi123') || user.password_hash === hash;
+        if (!valid) return showToast('Password salah, coba lagi ya.', 'error');
+
+        APP_STATE.user = user;
+        localStorage.setItem(LS_KEYS.SESSION, user.id);
+        enterApp();
+      });
+
+      // Register submit
+      document.getElementById('register-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const rawUser = document.getElementById('reg-username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+        const displayName = document.getElementById('reg-displayname').value.trim();
+        const password = document.getElementById('reg-password').value;
+
+        if (rawUser.length < 3) return showToast('Username minimal 3 huruf/angka.', 'error');
+        if (!displayName) return showToast('Nama panggilan wajib diisi.', 'error');
+
+        if (APP_STATE.mode === 'supabase') {
+          try {
+            const email = `${rawUser}@rehatsejenak.local`;
+            const { data, error } = await APP_STATE.supabase.auth.signUp({ email, password });
+            if (error) throw error;
+            const profile = {
+              id: data.user.id, username: rawUser, display_name: displayName,
+              avatar_url: selectedRegAvatar, bio: '', cups_brewed: 0, barista_score: 0
+            };
+            await APP_STATE.supabase.from('profiles').upsert(profile);
+            APP_STATE.user = profile;
+            enterApp();
+            return;
+          } catch (err) {
+            return showToast(err.message || 'Gagal daftar di Supabase.', 'error');
+          }
+        }
+
+        // Local mode
+        const db = getLocalDB();
+        if (db.users.some(u => u.username === rawUser)) {
+          return showToast('Username sudah dipakai, coba yang lain ya.', 'error');
+        }
+        const newUser = {
+          id: 'u_' + Date.now(),
+          username: rawUser,
+          display_name: displayName,
+          bio: '',
+          avatar_url: selectedRegAvatar,
+          password_hash: await sha256(password),
+          cups_brewed: 0,
+          barista_score: 0
+        };
+        db.users.push(newUser);
+        saveLocalDB(db);
+        APP_STATE.user = newUser;
+        localStorage.setItem(LS_KEYS.SESSION, newUser.id);
+        showToast(`Halo, ${displayName}! Akunmu siap.`, 'success');
+        enterApp();
+      });
+    }
+
+    function enterApp() {
+      const auth = document.getElementById('auth-screen');
+      const shell = document.getElementById('app-shell');
+      const mobBar = document.getElementById('mobile-topbar');
+
+      const finish = () => {
+        auth.classList.add('hidden');
+        shell.classList.add('visible');
+        mobBar.classList.remove('hidden');
+        syncUserUI();
+        loadDataAndRender();
+        if (window.gsap) {
+          gsap.from('#app-shell', { opacity: 0, y: 12, duration: 0.35, ease: 'power2.out' });
+        }
+        refreshIcons();
+      };
+
+      if (window.gsap) {
+        gsap.to(auth, { opacity: 0, duration: 0.22, onComplete: finish });
+      } else { finish(); }
+    }
+
+    async function logout() {
+      if (APP_STATE.mode === 'supabase' && APP_STATE.supabase) {
+        try { await APP_STATE.supabase.auth.signOut(); } catch (_) {}
+      }
+      localStorage.removeItem(LS_KEYS.SESSION);
+      APP_STATE.user = null;
+      location.reload();
+    }
+
+    function syncUserUI() {
+      const u = APP_STATE.user;
+      if (!u) return;
+      const av = u.avatar_url || AVATAR_PRESETS[0];
+      ['sidebar-avatar', 'composer-avatar', 'mob-avatar-btn', 'prof-avatar-preview'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = av;
+      });
+      document.getElementById('sidebar-displayname').textContent = u.display_name || u.username;
+      document.getElementById('sidebar-username').textContent = '@' + u.username;
+      document.getElementById('prof-username-badge').textContent = '@' + u.username;
+      document.getElementById('prof-displayname-heading').textContent = u.display_name || u.username;
+      document.getElementById('prof-bio-preview').textContent = u.bio || 'Belum ada bio singkat.';
+      document.getElementById('prof-edit-name').value = u.display_name || '';
+      document.getElementById('prof-edit-bio').value = u.bio || '';
+      updateCafeStatsUI();
+    }
+
+    /* ============================================================
+       5. NAVIGATION / TABS
+    ============================================================ */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const panel = document.getElementById('tab-' + tabId);
+      if (panel) panel.classList.add('active');
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+      });
+
+      if (tabId === 'pool') {
+        requestAnimationFrame(() => resizeAndDrawPool());
+      }
+      if (tabId === 'profil') {
+        updateProfileStats();
+      }
+      if (window.gsap && panel) {
+        gsap.fromTo(panel, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshIcons();
+    }
+    window.switchTab = switchTab;
+
+    /* ============================================================
+       6. DATA LOAD, FEED & COMPOSER (BERANDA)
+    ============================================================ */
+    async function loadDataAndRender() {
+      const db = getLocalDB();
+      APP_STATE.posts = db.posts || [];
+      APP_STATE.leaderboard = (db.pool_scores || []).slice().sort((a, b) => b.score - a.score);
+      renderFeed();
+      renderLeaderboards();
+      updateProfileStats();
+    }
+
+    function renderFeed() {
+      const list = document.getElementById('feed-list');
+      const filter = APP_STATE.activeFilter;
+      const uid = APP_STATE.user?.id;
+
+      let items = APP_STATE.posts.filter(p => {
+        if (p.privacy === 'private' && p.user_id !== uid) return false;
+        if (filter === 'text') return !p.media_type;
+        if (filter === 'media') return p.media_type === 'image' || p.media_type === 'video';
+        if (filter === 'voice') return p.media_type === 'audio';
+        if (filter === 'mine') return p.user_id === uid;
+        return true;
+      }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      if (!items.length) {
+        list.innerHTML = `<div class="zine-card" style="padding:28px; text-align:center;">
+          <div class="font-serif italic" style="font-size:20px;">Belum ada catatan di sini.</div>
+          <div class="text-xs text-muted mt-1">Tulis sesuatu yang lewat di pikiranmu hari ini.</div>
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(post => {
+        const liked = (post.likes || []).includes(uid);
+        const isOwner = post.user_id === uid;
+        const replies = post.replies || [];
+
+        let mediaHtml = '';
+        if (post.media_type === 'image' && post.media_url) {
+          mediaHtml = `<div class="polaroid mt-3" style="max-width:100%;">
+            <img src="${post.media_url}" alt="Lampiran foto" style="width:100%; max-height:360px; object-fit:cover; border-radius:2px; display:block;" />
+          </div>`;
+        } else if (post.media_type === 'video' && post.media_url) {
+          mediaHtml = `<video src="${post.media_url}" controls playsinline style="width:100%; max-height:340px; border-radius:10px; border:1.5px solid var(--border); margin-top:10px; background:#000;"></video>`;
+        } else if (post.media_type === 'audio' && post.media_url) {
+          mediaHtml = `<div class="voice-player" data-voice-wrap="${post.id}">
+            <button type="button" class="btn btn-icon btn-primary btn-sm" onclick="toggleVoiceNote('${post.id}', '${post.media_url}')" id="vbtn-${post.id}" style="width:34px;height:34px;">
+              <i data-lucide="play" style="width:14px;height:14px;"></i>
+            </button>
+            <div class="voice-bar" onclick="seekVoiceNote(event, '${post.id}')">
+              <div class="voice-bar-fill" id="vfill-${post.id}"></div>
+            </div>
+            <span class="font-mono text-xs" id="vtime-${post.id}">SUARA</span>
+          </div>`;
+        }
+
+        const repliesHtml = replies.map(r => `
+          <div class="flex gap-2 mt-2" style="padding-top:8px; border-top:1px dashed var(--divider);">
+            <img src="${r.avatar_url || AVATAR_PRESETS[0]}" alt="${escapeHtml(r.display_name)}" class="post-avatar" style="width:30px;height:30px;" />
+            <div style="flex:1; min-width:0;">
+              <div class="flex items-center gap-2">
+                <span style="font-weight:700; font-size:12.5px;">${escapeHtml(r.display_name)}</span>
+                <span class="font-mono text-xs text-muted">${formatRelativeTime(r.created_at)}</span>
+              </div>
+              <div style="font-size:13.5px; margin-top:2px;">${escapeHtml(r.content)}</div>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+        <article class="zine-card post-card" data-post-id="${post.id}">
+          <div class="post-layout">
+            <div class="flex-col items-center">
+              <img src="${post.avatar_url || AVATAR_PRESETS[0]}" alt="${escapeHtml(post.display_name)}" class="post-avatar" />
+              ${replies.length ? '<div class="thread-line"></div>' : ''}
+            </div>
+            <div style="min-width:0;">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2" style="flex-wrap:wrap;">
+                  <span style="font-weight:800; font-size:14px;">${escapeHtml(post.display_name)}</span>
+                  <span class="font-mono text-xs text-muted">@${escapeHtml(post.username)}</span>
+                  <span class="font-mono text-xs text-muted">• ${formatRelativeTime(post.created_at)}</span>
+                </div>
+                ${post.privacy === 'private' ? '<span class="stamp" style="font-size:9.5px;">Pribadi</span>' : ''}
+              </div>
+
+              ${post.mood ? `<span class="stamp stamp-secondary mt-2" style="font-size:10px;">${escapeHtml(post.mood)}</span>` : ''}
+              ${post.content ? `<p style="margin:8px 0 0; white-space:pre-wrap; word-break:break-word;">${escapeHtml(post.content)}</p>` : ''}
+              ${mediaHtml}
+
+              <div class="flex items-center justify-between mt-3" style="padding-top:8px;">
+                <div class="flex items-center gap-2">
+                  <button type="button" class="btn btn-sm btn-ghost" onclick="toggleLike('${post.id}')" style="${liked ? 'color:var(--secondary); font-weight:800;' : ''}">
+                    <i data-lucide="heart" style="width:15px;height:15px; ${liked ? 'fill:var(--secondary);' : ''}"></i>
+                    <span class="font-mono">${(post.likes || []).length}</span>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-ghost" onclick="toggleReplyDrawer('${post.id}')">
+                    <i data-lucide="message-circle" style="width:15px;height:15px;"></i>
+                    <span class="font-mono">${replies.length}</span>
+                  </button>
+                </div>
+                ${isOwner ? `<button type="button" class="btn btn-sm btn-ghost" onclick="deletePost('${post.id}')" title="Hapus" style="color:var(--danger);">
+                  <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                </button>` : ''}
+              </div>
+
+              <div id="replies-${post.id}" class="${replies.length ? '' : 'hidden'}">
+                ${repliesHtml}
+                <form onsubmit="submitReply(event, '${post.id}')" class="flex gap-2 mt-2" style="padding-top:8px;">
+                  <input class="input" type="text" placeholder="Tulis balasan…" id="reply-input-${post.id}" style="padding:7px 11px; font-size:13px;" required />
+                  <button type="submit" class="btn btn-sm btn-primary">Balas</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+
+      refreshIcons();
+      if (window.gsap) {
+        gsap.from('.post-card', { y: 14, opacity: 0, duration: 0.3, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' });
+      }
+    }
+
+    // Voice note playback manager
+    let activeVoiceAudio = null;
+    let activeVoiceId = null;
+    window.toggleVoiceNote = (id, url) => {
+      if (activeVoiceAudio && activeVoiceId === id) {
+        if (activeVoiceAudio.paused) activeVoiceAudio.play();
+        else activeVoiceAudio.pause();
+        return;
+      }
+      if (activeVoiceAudio) { activeVoiceAudio.pause(); activeVoiceAudio = null; }
+      const audio = new Audio(url);
+      activeVoiceAudio = audio; activeVoiceId = id;
+      const fill = document.getElementById('vfill-' + id);
+      const time = document.getElementById('vtime-' + id);
+      audio.addEventListener('timeupdate', () => {
+        if (fill && audio.duration) fill.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+        if (time) time.textContent = `${Math.floor(audio.currentTime)}d`;
+      });
+      audio.addEventListener('ended', () => {
+        if (fill) fill.style.width = '0%';
+      });
+      audio.play().catch(() => showToast('Audio gagal diputar.', 'error'));
+    };
+    window.seekVoiceNote = (e, id) => {
+      if (!activeVoiceAudio || activeVoiceId !== id || !activeVoiceAudio.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      activeVoiceAudio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * activeVoiceAudio.duration;
+    };
+
+    window.toggleLike = postId => {
+      const db = getLocalDB();
+      const post = db.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.likes = post.likes || [];
+      const uid = APP_STATE.user.id;
+      const idx = post.likes.indexOf(uid);
+      if (idx >= 0) post.likes.splice(idx, 1);
+      else post.likes.push(uid);
+      saveLocalDB(db);
+      APP_STATE.posts = db.posts;
+      renderFeed();
+    };
+
+    window.toggleReplyDrawer = postId => {
+      const el = document.getElementById('replies-' + postId);
+      if (el) el.classList.toggle('hidden');
+    };
+
+    window.submitReply = (e, postId) => {
+      e.preventDefault();
+      const input = document.getElementById('reply-input-' + postId);
+      const text = input.value.trim();
+      if (!text) return;
+      const db = getLocalDB();
+      const post = db.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.replies = post.replies || [];
+      post.replies.push({
+        id: 'r_' + Date.now(),
+        user_id: APP_STATE.user.id,
+        username: APP_STATE.user.username,
+        display_name: APP_STATE.user.display_name,
+        avatar_url: APP_STATE.user.avatar_url,
+        content: text,
+        created_at: new Date().toISOString()
+      });
+      saveLocalDB(db);
+      APP_STATE.posts = db.posts;
+      renderFeed();
+      showToast('Balasan terkirim.', 'success');
+    };
+
+    window.deletePost = postId => {
+      const db = getLocalDB();
+      db.posts = db.posts.filter(p => p.id !== postId);
+      saveLocalDB(db);
+      APP_STATE.posts = db.posts;
+      renderFeed();
+      updateProfileStats();
+      showToast('Catatan dihapus.', 'info');
+    };
+
+    // Composer bindings
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recInterval = null;
+    let recSeconds = 0;
+
+    function setupComposer() {
+      const txt = document.getElementById('composer-text');
+      txt.addEventListener('input', () => {
+        txt.style.height = 'auto';
+        txt.style.height = Math.min(txt.scrollHeight, 220) + 'px';
+      });
+
+      document.querySelectorAll('#composer-moods .mood-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          APP_STATE.activeMood = btn.getAttribute('data-mood');
+          document.querySelectorAll('#composer-moods .mood-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      document.getElementById('composer-privacy-btn').addEventListener('click', e => {
+        const btn = e.currentTarget;
+        const next = btn.getAttribute('data-privacy') === 'public' ? 'private' : 'public';
+        btn.setAttribute('data-privacy', next);
+        APP_STATE.composerPrivacy = next;
+        btn.querySelector('span').textContent = next === 'public' ? 'Publik' : 'Pribadi';
+      });
+
+      const showPreview = (type, url) => {
+        APP_STATE.composerMedia = { type, url };
+        const wrap = document.getElementById('composer-media-preview');
+        wrap.classList.remove('hidden');
+        let inner = '';
+        if (type === 'image') inner = `<img src="${url}" style="max-height:220px; border-radius:10px; border:1.5px solid var(--border); display:block;" />`;
+        if (type === 'video') inner = `<video src="${url}" controls style="max-height:220px; width:100%; border-radius:10px; border:1.5px solid var(--border);"></video>`;
+        if (type === 'audio') inner = `<audio src="${url}" controls style="width:100%;"></audio>`;
+        wrap.innerHTML = `<div style="position:relative; display:inline-block; width:100%;">${inner}
+          <button type="button" class="btn btn-icon btn-sm" id="clear-media-btn" style="position:absolute; top:6px; right:6px; width:28px; height:28px;">✕</button>
+        </div>`;
+        document.getElementById('clear-media-btn').addEventListener('click', () => {
+          APP_STATE.composerMedia = null;
+          wrap.innerHTML = '';
+          wrap.classList.add('hidden');
+        });
+      };
+
+      document.getElementById('composer-image-input').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => showPreview('image', ev.target.result);
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('composer-video-input').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (file.size > 12 * 1024 * 1024) return showToast('Video maksimal 12MB di mode lokal.', 'error');
+        showPreview('video', URL.createObjectURL(file));
+      });
+
+      document.getElementById('composer-audio-fallback').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => showPreview('audio', ev.target.result);
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('composer-voice-btn').addEventListener('click', async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return showToast('Mikrofon tidak tersedia. Pakai tombol klip audio ya.', 'info');
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recChunks = [];
+          recSeconds = 0;
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = ev => recChunks.push(ev.data);
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            clearInterval(recInterval);
+            document.getElementById('voice-rec-panel').classList.add('hidden');
+            const blob = new Blob(recChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = ev => showPreview('audio', ev.target.result);
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          document.getElementById('voice-rec-panel').classList.remove('hidden');
+          document.getElementById('voice-rec-timer').textContent = '00:00';
+          recInterval = setInterval(() => {
+            recSeconds++;
+            const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+            const s = String(recSeconds % 60).padStart(2, '0');
+            document.getElementById('voice-rec-timer').textContent = `${m}:${s}`;
+          }, 1000);
+        } catch (_) {
+          showToast('Izin mikrofon ditolak. Kamu bisa unggah file audio lewat ikon klip.', 'info');
+        }
+      });
+
+      document.getElementById('voice-rec-stop').addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+      });
+
+      document.getElementById('composer-submit-btn').addEventListener('click', () => {
+        const text = txt.value.trim();
+        if (!text && !APP_STATE.composerMedia) {
+          return showToast('Tulis catatan atau tambahkan media dulu ya.', 'error');
+        }
+        const db = getLocalDB();
+        const newPost = {
+          id: 'p_' + Date.now(),
+          user_id: APP_STATE.user.id,
+          username: APP_STATE.user.username,
+          display_name: APP_STATE.user.display_name,
+          avatar_url: APP_STATE.user.avatar_url,
+          content: text,
+          mood: APP_STATE.activeMood,
+          privacy: APP_STATE.composerPrivacy,
+          media_type: APP_STATE.composerMedia?.type || null,
+          media_url: APP_STATE.composerMedia?.url || null,
+          likes: [],
+          replies: [],
+          created_at: new Date().toISOString()
+        };
+        db.posts.unshift(newPost);
+        saveLocalDB(db);
+        APP_STATE.posts = db.posts;
+
+        txt.value = ''; txt.style.height = 'auto';
+        APP_STATE.composerMedia = null;
+        document.getElementById('composer-media-preview').classList.add('hidden');
+        document.getElementById('composer-media-preview').innerHTML = '';
+        renderFeed();
+        updateProfileStats();
+        showToast('Catatan tersimpan!', 'success');
+      });
+
+      // Feed filter tabs
+      document.querySelectorAll('#feed-filters .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          APP_STATE.activeFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('#feed-filters .pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderFeed();
+        });
+      });
+
+      // Daily mood check-in
+      document.querySelectorAll('#daily-mood-pills .mood-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mood = btn.getAttribute('data-checkin');
+          document.querySelectorAll('#daily-mood-pills .mood-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('daily-mood-status').textContent = `Check-in: ${mood} ✓`;
+          showToast(`Semoga harimu tetap ${mood.toLowerCase()} ya.`, 'success');
+        });
+      });
+    }
+
+    /* ============================================================
+       7. TAB 2: KAFE SEDUH MINI-GAME
+    ============================================================ */
+    const CAFE_RECIPES = [
+      { title: 'Es Kopi Susu Gula Aren', cup: 'glass', ice: true, espresso: 1, milk: 'fullcream', syrup: 'aren' },
+      { title: 'Iced Oat Latte', cup: 'glass', ice: true, espresso: 2, milk: 'oat', syrup: 'vanilla' },
+      { title: 'Hot Matcha Espresso', cup: 'ceramic', ice: false, espresso: 1, milk: 'matcha', syrup: 'aren' },
+      { title: 'Hot Caramel Latte', cup: 'ceramic', ice: false, espresso: 1, milk: 'fullcream', syrup: 'caramel' },
+      { title: 'Es Mocha Santai', cup: 'glass', ice: true, espresso: 2, milk: 'cokelat', syrup: 'cinnamon' }
+    ];
+
+    const CAFE_STATE = {
+      mode: 'order',
+      ticketNo: 1,
+      recipe: CAFE_RECIPES[0],
+      timer: 45,
+      timerId: null,
+      cup: 'glass',
+      ice: false,
+      espresso: 0,
+      milk: null,
+      syrup: null
+    };
+
+    const MILK_COLORS = {
+      fullcream: '#F3E5CE',
+      oat: '#E8D8BC',
+      matcha: '#88A677',
+      cokelat: '#6B422B'
+    };
+
+    function playSFX(freq = 520, dur = 0.08, type = 'sine') {
+      if (!APP_STATE.sfxEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function updateCafeCupVisual() {
+      const vessel = document.getElementById('cup-vessel');
+      const handle = document.getElementById('cup-handle');
+      const steam = document.getElementById('cup-steam');
+      vessel.className = 'cup-vessel ' + CAFE_STATE.cup;
+      handle.classList.toggle('show', CAFE_STATE.cup === 'ceramic');
+      steam.classList.toggle('hidden', CAFE_STATE.cup !== 'ceramic');
+
+      document.getElementById('layer-espresso').style.height = `${CAFE_STATE.espresso * 24}%`;
+      const milkEl = document.getElementById('layer-milk');
+      milkEl.style.height = CAFE_STATE.milk ? `${Math.min(82, CAFE_STATE.espresso * 24 + 44)}%` : '0%';
+      if (CAFE_STATE.milk) milkEl.style.background = MILK_COLORS[CAFE_STATE.milk];
+
+      const foamEl = document.getElementById('layer-foam');
+      foamEl.style.height = CAFE_STATE.milk ? `${Math.min(90, CAFE_STATE.espresso * 24 + 52)}%` : '0%';
+
+      document.getElementById('cup-drizzle').style.opacity = CAFE_STATE.syrup ? '1' : '0';
+      document.getElementById('cafe-espresso-val').textContent = `${CAFE_STATE.espresso} / 2 shot`;
+
+      // Ice cubes
+      const iceWrap = document.getElementById('cup-ice');
+      iceWrap.innerHTML = '';
+      if (CAFE_STATE.ice) {
+        const coords = [[16, 46, -12], [58, 38, 18], [86, 54, -6], [36, 76, 10]];
+        coords.forEach(([x, y, rot]) => {
+          const d = document.createElement('div');
+          d.className = 'ice-cube';
+          d.style.left = x + 'px'; d.style.top = y + 'px';
+          d.style.transform = `rotate(${rot}deg)`;
+          iceWrap.appendChild(d);
+        });
+      }
+
+      document.querySelectorAll('[data-cup]').forEach(b => b.classList.toggle('active', b.getAttribute('data-cup') === CAFE_STATE.cup));
+      document.querySelectorAll('[data-milk]').forEach(b => b.classList.toggle('active', b.getAttribute('data-milk') === CAFE_STATE.milk));
+      document.querySelectorAll('[data-syrup]').forEach(b => b.classList.toggle('active', b.getAttribute('data-syrup') === CAFE_STATE.syrup));
+      document.getElementById('cafe-ice-btn').classList.toggle('active', CAFE_STATE.ice);
+    }
+
+    function renderCafeTicket() {
+      const r = CAFE_STATE.recipe;
+      document.getElementById('cafe-ticket-no').textContent = `TIKET #${String(CAFE_STATE.ticketNo).padStart(2, '0')}`;
+      document.getElementById('cafe-order-title').textContent = r.title;
+      const list = [
+        r.cup === 'glass' ? 'Kaca Es' : 'Keramik',
+        r.ice ? 'Es Batu' : 'Tanpa Es',
+        `${r.espresso} Shot`,
+        r.milk,
+        r.syrup
+      ];
+      document.getElementById('cafe-order-checklist').innerHTML = list.map(t => `<span class="stamp" style="font-size:10px;">${t}</span>`).join('');
+    }
+
+    function resetCafeCup() {
+      CAFE_STATE.ice = false;
+      CAFE_STATE.espresso = 0;
+      CAFE_STATE.milk = null;
+      CAFE_STATE.syrup = null;
+      updateCafeCupVisual();
+    }
+
+    function nextCafeOrder() {
+      CAFE_STATE.ticketNo++;
+      CAFE_STATE.recipe = CAFE_RECIPES[Math.floor(Math.random() * CAFE_RECIPES.length)];
+      CAFE_STATE.timer = 45;
+      resetCafeCup();
+      renderCafeTicket();
+    }
+
+    function updateCafeStatsUI() {
+      if (!APP_STATE.user) return;
+      document.getElementById('cafe-score-badge').textContent = `SKOR: ${APP_STATE.user.barista_score || 0}`;
+      document.getElementById('cafe-cups-badge').textContent = `${APP_STATE.user.cups_brewed || 0} CUP`;
+    }
+
+    function setupCafeGame() {
+      renderCafeTicket();
+      updateCafeCupVisual();
+
+      document.getElementById('cafe-mode-order').addEventListener('click', () => {
+        CAFE_STATE.mode = 'order';
+        document.getElementById('cafe-mode-order').classList.add('active');
+        document.getElementById('cafe-mode-chill').classList.remove('active');
+        document.getElementById('cafe-ticket-card').classList.remove('hidden');
+      });
+      document.getElementById('cafe-mode-chill').addEventListener('click', () => {
+        CAFE_STATE.mode = 'chill';
+        document.getElementById('cafe-mode-chill').classList.add('active');
+        document.getElementById('cafe-mode-order').classList.remove('active');
+        document.getElementById('cafe-ticket-card').classList.add('hidden');
+      });
+
+      document.querySelectorAll('[data-cup]').forEach(btn => btn.addEventListener('click', () => {
+        CAFE_STATE.cup = btn.getAttribute('data-cup');
+        playSFX(360, 0.06);
+        updateCafeCupVisual();
+      }));
+
+      document.getElementById('cafe-ice-btn').addEventListener('click', () => {
+        CAFE_STATE.ice = !CAFE_STATE.ice;
+        playSFX(980, 0.05, 'triangle');
+        updateCafeCupVisual();
+      });
+
+      document.getElementById('cafe-espresso-btn').addEventListener('click', () => {
+        CAFE_STATE.espresso = (CAFE_STATE.espresso % 2) + 1;
+        playSFX(240, 0.12, 'sawtooth');
+        updateCafeCupVisual();
+      });
+
+      document.querySelectorAll('[data-milk]').forEach(btn => btn.addEventListener('click', () => {
+        CAFE_STATE.milk = btn.getAttribute('data-milk');
+        playSFX(420, 0.07);
+        updateCafeCupVisual();
+      }));
+
+      document.querySelectorAll('[data-syrup]').forEach(btn => btn.addEventListener('click', () => {
+        CAFE_STATE.syrup = btn.getAttribute('data-syrup');
+        playSFX(660, 0.07);
+        updateCafeCupVisual();
+      }));
+
+      document.getElementById('cafe-reset-btn').addEventListener('click', () => {
+        resetCafeCup();
+        document.getElementById('cafe-result-msg').textContent = '';
+      });
+
+      document.getElementById('cafe-serve-btn').addEventListener('click', () => {
+        playSFX(880, 0.18, 'sine');
+        let pts = 60;
+        let label = 'Kopi santaimu jadi! +60';
+
+        if (CAFE_STATE.mode === 'order') {
+          const r = CAFE_STATE.recipe;
+          let matches = 0;
+          if (CAFE_STATE.cup === r.cup) matches++;
+          if (CAFE_STATE.ice === r.ice) matches++;
+          if (CAFE_STATE.espresso === r.espresso) matches++;
+          if (CAFE_STATE.milk === r.milk) matches++;
+          if (CAFE_STATE.syrup === r.syrup) matches++;
+
+          if (matches === 5) { pts = 150; label = 'Sempurna! Barista pro +150'; }
+          else if (matches >= 3) { pts = 100; label = 'Mantap! Hampir pas +100'; }
+          else { pts = 40; label = 'Lumayan! Tetap enak kok +40'; }
+        }
+
+        const msgEl = document.getElementById('cafe-result-msg');
+        msgEl.textContent = label;
+        msgEl.style.color = pts >= 100 ? 'var(--accent)' : 'var(--secondary)';
+
+        if (APP_STATE.user) {
+          APP_STATE.user.cups_brewed = (APP_STATE.user.cups_brewed || 0) + 1;
+          APP_STATE.user.barista_score = (APP_STATE.user.barista_score || 0) + pts;
+          const db = getLocalDB();
+          const u = db.users.find(x => x.id === APP_STATE.user.id);
+          if (u) {
+            u.cups_brewed = APP_STATE.user.cups_brewed;
+            u.barista_score = APP_STATE.user.barista_score;
+            saveLocalDB(db);
+          }
+          updateCafeStatsUI();
+          updateProfileStats();
+        }
+        showToast(label, 'success');
+        if (CAFE_STATE.mode === 'order') setTimeout(nextCafeOrder, 900);
+      });
+    }
+
+    /* ============================================================
+       8. TAB 3: 8 BALL POOL (HTML5 Canvas Physics + Leaderboard)
+    ============================================================ */
+    const POOL_W = 760, POOL_H = 400, BALL_R = 11.5;
+    const POCKETS = [
+      [18, 18], [POOL_W / 2, 12], [POOL_W - 18, 18],
+      [18, POOL_H - 18], [POOL_W / 2, POOL_H - 12], [POOL_W - 18, POOL_H - 18]
+    ];
+    const BALL_COLORS = [
+      '#F6F1E7', '#F4C542', '#2E6DA4', '#D95D39', '#6C3483',
+      '#E67E22', '#2E7D32', '#7B241C', '#181614',
+      '#F4C542', '#2E6DA4', '#D95D39', '#6C3483', '#E67E22', '#2E7D32', '#7B241C'
+    ];
+
+    let poolBalls = [];
+    let poolScore = 0, poolPotted = 0, poolStreak = 0, poolEnded = false;
+    let isAiming = false, aimX = 0, aimY = 0;
+    let poolLBFilter = 'all';
+
+    function resetPoolGame() {
+      poolBalls = [];
+      poolScore = 0; poolPotted = 0; poolStreak = 0; poolEnded = false;
+      document.getElementById('pool-overlay').classList.add('hidden');
+      // Cue ball
+      poolBalls.push({ num: 0, x: 190, y: POOL_H / 2, vx: 0, vy: 0, active: true });
+      // Triangle rack
+      const startX = 520, startY = POOL_H / 2;
+      let n = 1;
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col <= row; col++) {
+          const x = startX + row * (BALL_R * 1.76);
+          const y = startY + (col - row / 2) * (BALL_R * 2.08);
+          poolBalls.push({ num: n === 5 ? 8 : (n === 8 ? 5 : n), x, y, vx: 0, vy: 0, active: true });
+          n++;
+        }
+      }
+      updatePoolHUD();
+    }
+
+    function updatePoolHUD() {
+      document.getElementById('pool-score').textContent = poolScore;
+      document.getElementById('pool-potted').textContent = `${poolPotted}/15`;
+      document.getElementById('pool-streak').textContent = `x${poolStreak}`;
+    }
+
+    function isPoolMoving() {
+      return poolBalls.some(b => b.active && (Math.hypot(b.vx, b.vy) > 0.08));
+    }
+
+    function stepPoolPhysics() {
+      const substeps = 3;
+      for (let s = 0; s < substeps; s++) {
+        for (const b of poolBalls) {
+          if (!b.active) continue;
+          b.x += b.vx / substeps;
+          b.y += b.vy / substeps;
+
+          // Rail bounce
+          if (b.x < BALL_R + 14) { b.x = BALL_R + 14; b.vx = Math.abs(b.vx) * 0.86; }
+          if (b.x > POOL_W - BALL_R - 14) { b.x = POOL_W - BALL_R - 14; b.vx = -Math.abs(b.vx) * 0.86; }
+          if (b.y < BALL_R + 14) { b.y = BALL_R + 14; b.vy = Math.abs(b.vy) * 0.86; }
+          if (b.y > POOL_H - BALL_R - 14) { b.y = POOL_H - BALL_R - 14; b.vy = -Math.abs(b.vy) * 0.86; }
+
+          // Pockets
+          for (const [px, py] of POCKETS) {
+            if (Math.hypot(b.x - px, b.y - py) < 22) {
+              playSFX(180, 0.14, 'triangle');
+              if (b.num === 0) {
+                b.x = 190; b.y = POOL_H / 2; b.vx = 0; b.vy = 0;
+                showToast('Cue ball masuk! Diulang dari garis awal.', 'info');
+              } else {
+                b.active = false;
+                poolPotted++;
+                poolStreak++;
+                poolScore += 100 + (poolStreak > 1 ? 50 : 0);
+                if (b.num === 8) {
+                  if (poolPotted >= 15) poolScore += 500;
+                  endPoolRound(poolPotted >= 15 ? 'Sapu Bersih!' : 'Bola 8 Masuk!');
+                } else if (poolPotted >= 15) {
+                  poolScore += 500;
+                  endPoolRound('Meja Bersih! +500');
+                }
+                updatePoolHUD();
+              }
+              break;
+            }
+          }
+        }
+
+        // Ball-to-ball collisions
+        for (let i = 0; i < poolBalls.length; i++) {
+          for (let j = i + 1; j < poolBalls.length; j++) {
+            const a = poolBalls[i], b = poolBalls[j];
+            if (!a.active || !b.active) continue;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = BALL_R * 2;
+            if (dist > 0 && dist < minD) {
+              const nx = dx / dist, ny = dy / dist;
+              const overlap = (minD - dist) / 2;
+              a.x -= nx * overlap; a.y -= ny * overlap;
+              b.x += nx * overlap; b.y += ny * overlap;
+
+              const dvx = b.vx - a.vx, dvy = b.vy - a.vy;
+              const rel = dvx * nx + dvy * ny;
+              if (rel < 0) {
+                const imp = rel * 0.94;
+                a.vx += imp * nx; a.vy += imp * ny;
+                b.vx -= imp * nx; b.vy -= imp * ny;
+                if (Math.abs(imp) > 1.2) playSFX(440, 0.03, 'sine');
+              }
+            }
+          }
+        }
+      }
+
+      // Friction
+      for (const b of poolBalls) {
+        if (!b.active) continue;
+        b.vx *= 0.986; b.vy *= 0.986;
+        if (Math.hypot(b.vx, b.vy) < 0.06) { b.vx = 0; b.vy = 0; }
+      }
+    }
+
+    function endPoolRound(title) {
+      poolEnded = true;
+      document.getElementById('pool-end-title').textContent = title;
+      document.getElementById('pool-end-score').textContent = `${poolScore} PTS`;
+      document.getElementById('pool-overlay').classList.remove('hidden');
+    }
+
+    function savePoolScore() {
+      if (!APP_STATE.user) return;
+      const db = getLocalDB();
+      db.pool_scores.push({
+        id: 's_' + Date.now(),
+        user_id: APP_STATE.user.id,
+        username: APP_STATE.user.username,
+        avatar_url: APP_STATE.user.avatar_url,
+        score: poolScore,
+        balls_potted: poolPotted,
+        created_at: new Date().toISOString()
+      });
+      saveLocalDB(db);
+      APP_STATE.leaderboard = db.pool_scores.slice().sort((a, b) => b.score - a.score);
+      renderLeaderboards();
+      updateProfileStats();
+      showToast('Skor masuk Papan Top Skor!', 'success');
+    }
+
+    function renderLeaderboards() {
+      const uid = APP_STATE.user?.id;
+      const rows = (poolLBFilter === 'mine'
+        ? APP_STATE.leaderboard.filter(s => s.user_id === uid)
+        : APP_STATE.leaderboard
+      ).slice(0, 10);
+
+      const html = rows.length ? rows.map((s, i) => `
+        <div class="flex items-center justify-between" style="padding:8px 10px; border-radius:10px; background:${s.user_id === uid ? 'var(--accent-soft)' : 'var(--bg-soft)'}; border:1px solid var(--divider);">
+          <div class="flex items-center gap-2" style="min-width:0;">
+            <span class="font-mono" style="font-weight:700; width:24px; color:${i === 0 ? 'var(--gold)' : 'var(--ink-muted)'};">#${i + 1}</span>
+            <img src="${s.avatar_url || AVATAR_PRESETS[0]}" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);object-fit:cover;" />
+            <span style="font-weight:700; font-size:13px;" class="truncate">@${escapeHtml(s.username)}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-muted">${s.balls_potted} bola</span>
+            <span class="font-mono" style="font-weight:700; color:var(--accent);">${s.score}</span>
+          </div>
+        </div>`).join('') : '<div class="text-xs text-muted" style="text-align:center; padding:12px;">Belum ada skor.</div>';
+
+      document.getElementById('pool-leaderboard-list').innerHTML = html;
+
+      const mini = APP_STATE.leaderboard.slice(0, 5).map((s, i) => `
+        <div class="flex items-center justify-between text-xs">
+          <span class="truncate"><span class="font-mono" style="font-weight:700;">#${i + 1}</span> @${escapeHtml(s.username)}</span>
+          <span class="font-mono" style="font-weight:700; color:var(--accent);">${s.score}</span>
+        </div>`).join('');
+      document.getElementById('mini-leaderboard-list').innerHTML = mini;
+    }
+
+    function drawPool() {
+      const canvas = document.getElementById('pool-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, POOL_W, POOL_H);
+
+      // Felt background
+      ctx.fillStyle = '#2B5B44';
+      ctx.fillRect(0, 0, POOL_W, POOL_H);
+
+      // Subtle rail line
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 14, POOL_W - 28, POOL_H - 28);
+
+      // Head string
+      ctx.beginPath();
+      ctx.moveTo(190, 14); ctx.lineTo(190, POOL_H - 14);
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.stroke();
+
+      // Pockets
+      ctx.fillStyle = '#120E0B';
+      for (const [px, py] of POCKETS) {
+        ctx.beginPath(); ctx.arc(px, py, 19, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Aim line & cue stick
+      const cue = poolBalls[0];
+      if (isAiming && cue && cue.active && !isPoolMoving() && !poolEnded) {
+        const dx = cue.x - aimX, dy = cue.y - aimY;
+        const dist = Math.min(180, Math.hypot(dx, dy));
+        const ang = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(255,253,249,0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cue.x, cue.y);
+        ctx.lineTo(cue.x + Math.cos(ang) * dist * 1.4, cue.y + Math.sin(ang) * dist * 1.4);
+        ctx.stroke();
+        ctx.restore();
+
+        // Cue stick behind cue ball
+        ctx.save();
+        ctx.strokeStyle = '#D9B382';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const pull = 20 + dist * 0.65;
+        ctx.moveTo(cue.x - Math.cos(ang) * pull, cue.y - Math.sin(ang) * pull);
+        ctx.lineTo(cue.x - Math.cos(ang) * (pull + 135), cue.y - Math.sin(ang) * (pull + 135));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Balls
+      for (const b of poolBalls) {
+        if (!b.active) continue;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(b.x + 2, b.y + 3, BALL_R, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill();
+
+        ctx.beginPath(); ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
+        ctx.fillStyle = BALL_COLORS[b.num] || '#D95D39';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+        ctx.lineWidth = 1; ctx.stroke();
+
+        if (b.num > 8) {
+          ctx.beginPath(); ctx.rect(b.x - BALL_R + 2, b.y - 4.5, (BALL_R - 2) * 2, 9);
+          ctx.fillStyle = '#F6F1E7'; ctx.fill();
+        }
+        if (b.num > 0) {
+          ctx.beginPath(); ctx.arc(b.x, b.y, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFDF9'; ctx.fill();
+          ctx.fillStyle = '#181614';
+          ctx.font = 'bold 7.5px Space Mono, monospace';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(b.num), b.x, b.y + 0.5);
+        }
+        ctx.restore();
+      }
+    }
+
+    function resizeAndDrawPool() { drawPool(); }
+
+    function setupPool() {
+      const canvas = document.getElementById('pool-canvas');
+      const getPt = e => {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (POOL_W / r.width),
+          y: (e.clientY - r.top) * (POOL_H / r.height)
+        };
+      };
+
+      canvas.addEventListener('pointerdown', e => {
+        if (poolEnded || isPoolMoving()) return;
+        const p = getPt(e);
+        isAiming = true; aimX = p.x; aimY = p.y;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!isAiming) return;
+        const p = getPt(e);
+        aimX = p.x; aimY = p.y;
+        const cue = poolBalls[0];
+        const pct = Math.min(100, Math.round((Math.hypot(cue.x - aimX, cue.y - aimY) / 180) * 100));
+        document.getElementById('pool-power-fill').style.width = pct + '%';
+        document.getElementById('pool-power-pct').textContent = pct + '%';
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        if (!isAiming) return;
+        isAiming = false;
+        const cue = poolBalls[0];
+        const dx = cue.x - aimX, dy = cue.y - aimY;
+        const dist = Math.min(180, Math.hypot(dx, dy));
+        if (dist > 8) {
+          const ang = Math.atan2(dy, dx);
+          const power = dist * 0.145;
+          cue.vx = Math.cos(ang) * power;
+          cue.vy = Math.sin(ang) * power;
+          playSFX(320, 0.05, 'triangle');
+        }
+        document.getElementById('pool-power-fill').style.width = '0%';
+        document.getElementById('pool-power-pct').textContent = '0%';
+      });
+
+      document.getElementById('pool-newgame-btn').addEventListener('click', resetPoolGame);
+      document.getElementById('pool-save-replay-btn').addEventListener('click', () => {
+        savePoolScore();
+        resetPoolGame();
+      });
+      document.getElementById('pool-sfx-toggle').addEventListener('click', e => {
+        APP_STATE.sfxEnabled = !APP_STATE.sfxEnabled;
+        e.currentTarget.style.opacity = APP_STATE.sfxEnabled ? '1' : '0.5';
+        showToast(APP_STATE.sfxEnabled ? 'SFX aktif.' : 'SFX dimatikan.', 'info');
+      });
+      document.getElementById('lb-filter-all').addEventListener('click', () => {
+        poolLBFilter = 'all';
+        document.getElementById('lb-filter-all').classList.add('active');
+        document.getElementById('lb-filter-mine').classList.remove('active');
+        renderLeaderboards();
+      });
+      document.getElementById('lb-filter-mine').addEventListener('click', () => {
+        poolLBFilter = 'mine';
+        document.getElementById('lb-filter-mine').classList.add('active');
+        document.getElementById('lb-filter-all').classList.remove('active');
+        renderLeaderboards();
+      });
+
+      resetPoolGame();
+      const loop = () => {
+        if (document.getElementById('tab-pool').classList.contains('active')) {
+          stepPoolPhysics();
+          drawPool();
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+
+    /* ============================================================
+       9. TAB 4: MUSIK — WEB AUDIO LO-FI SYNTHESIZER
+    ============================================================ */
+    const TRACKS = [
+      { id: 't1', title: 'Hujan di Kafe Sore', bpm: 82, chords: [[261.6, 329.6, 392.0, 493.9], [220.0, 261.6, 329.6, 392.0], [196.0, 246.9, 293.7, 349.2], [174.6, 220.0, 261.6, 329.6]] },
+      { id: 't2', title: 'Vinyl Tengah Malam', bpm: 74, chords: [[220.0, 261.6, 329.6, 493.9], [174.6, 220.0, 261.6, 329.6], [146.8, 174.6, 220.0, 261.6], [164.8, 207.7, 246.9, 329.6]] },
+      { id: 't3', title: 'Es Kopi Susu Pagi', bpm: 96, chords: [[196.0, 246.9, 293.7, 370.0], [164.8, 196.0, 246.9, 293.7], [130.8, 164.8, 196.0, 246.9], [146.8, 185.0, 220.0, 261.6]] },
+      { id: 't4', title: 'Sunyi 02:00 WIB', bpm: 66, chords: [[174.6, 220.0, 261.6, 329.6], [196.0, 246.9, 293.7, 349.2], [164.8, 196.0, 246.9, 293.7], [146.8, 174.6, 220.0, 261.6]] }
+    ];
+
+    let audioCtx = null, masterGain = null, rainGain = null, analyser = null;
+    let musicPlaying = false, currentTrackIdx = 0, chordStep = 0, musicTimer = null;
+    let customAudioEl = null;
+
+    function ensureAudioEngine() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.7;
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      // Gentle rain pink noise layer
+      const bufSize = audioCtx.sampleRate * 2;
+      const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const out = noiseBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + w * 0.029;
+        b1 = 0.985 * b1 + w * 0.032;
+        b2 = 0.950 * b2 + w * 0.048;
+        out[i] = (b0 + b1 + b2 + w * 0.01) * 0.18;
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuf; noise.loop = true;
+      rainGain = audioCtx.createGain();
+      rainGain.gain.value = 0.35 * 0.35;
+      noise.connect(rainGain).connect(masterGain);
+      noise.start();
+    }
+
+    function playChord(freqs, durSec) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass'; filter.frequency.value = 980;
+      filter.connect(masterGain);
+
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.value = f * (idx === 0 ? 0.5 : 1);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.09 : 0.055, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + durSec);
+        osc.connect(g).connect(filter);
+        osc.start(now); osc.stop(now + durSec + 0.05);
+      });
+    }
+
+    function updateMusicUI() {
+      const t = TRACKS[currentTrackIdx];
+      document.getElementById('music-track-title').textContent = t.title;
+      document.getElementById('music-track-meta').textContent = t.customUrl ? 'AUDIO LOKAL' : `LO-FI • ${t.bpm} BPM • SINTESIS HANGAT`;
+      document.getElementById('mini-music-title').textContent = t.title;
+      document.getElementById('mini-music-meta').textContent = t.customUrl ? 'Lokal' : `${t.bpm} BPM`;
+      document.getElementById('mob-music-title').textContent = t.title;
+      document.getElementById('mini-music-status').textContent = musicPlaying ? 'PLAYING' : 'PAUSED';
+
+      ['music-vinyl-lg', 'mini-vinyl-disc', 'mob-vinyl-disc'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('playing', musicPlaying);
+      });
+      document.getElementById('music-tonearm')?.classList.toggle('on-record', musicPlaying);
+
+      document.getElementById('music-play-btn').innerHTML = `<i data-lucide="${musicPlaying ? 'pause' : 'play'}" style="width:22px;height:22px;"></i>`;
+      document.getElementById('mini-play-btn').innerHTML = `<i data-lucide="${musicPlaying ? 'pause' : 'play'}" style="width:14px;height:14px;"></i> ${musicPlaying ? 'Jeda' : 'Putar'}`;
+      document.getElementById('mob-play-btn').innerHTML = `<i data-lucide="${musicPlaying ? 'pause' : 'play'}" style="width:15px;height:15px;"></i>`;
+
+      const list = document.getElementById('music-tracklist');
+      list.innerHTML = TRACKS.map((tr, i) => `
+        <button type="button" class="btn btn-sm" onclick="selectTrack(${i})" style="justify-content:space-between; width:100%; ${i === currentTrackIdx ? 'background:var(--accent-soft); border-color:var(--accent);' : ''}">
+          <span>${i === currentTrackIdx && musicPlaying ? '♪ ' : ''}${escapeHtml(tr.title)}</span>
+          <span class="font-mono text-xs text-muted">${tr.customUrl ? 'FILE' : tr.bpm + ' BPM'}</span>
+        </button>`).join('');
+
+      refreshIcons();
+    }
+
+    function stopMusicEngine() {
+      clearInterval(musicTimer); musicTimer = null;
+      if (customAudioEl) { customAudioEl.pause(); customAudioEl = null; }
+      musicPlaying = false;
+      updateMusicUI();
+    }
+
+    function startMusicEngine() {
+      stopMusicEngine();
+      ensureAudioEngine();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = TRACKS[currentTrackIdx];
+      musicPlaying = true;
+      if (t.customUrl) {
+        customAudioEl = new Audio(t.customUrl);
+        customAudioEl.loop = true;
+        customAudioEl.play().catch(() => {});
+      } else {
+        const beatMs = (60 / t.bpm) * 1000 * 4;
+        const step = () => {
+          if (!musicPlaying) return;
+          playChord(t.chords[chordStep % t.chords.length], beatMs / 1000 * 0.96);
+          chordStep++;
+        };
+        step();
+        musicTimer = setInterval(step, beatMs);
+      }
+      updateMusicUI();
+    }
+
+    window.selectTrack = idx => {
+      currentTrackIdx = idx;
+      chordStep = 0;
+      startMusicEngine();
+    };
+
+    function drawVisualizer() {
+      const canvas = document.getElementById('music-visualizer');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const bars = 28;
+        const w = canvas.width / bars;
+        for (let i = 0; i < bars; i++) {
+          let h = 4;
+          if (musicPlaying) {
+            h = 8 + Math.abs(Math.sin(Date.now() * 0.004 + i * 0.55)) * 34;
+          }
+          ctx.fillStyle = i % 2 === 0 ? '#2E4A3B' : '#D95D39';
+          ctx.fillRect(i * w + 3, (canvas.height - h) / 2, w - 6, h);
+        }
+      }
+      requestAnimationFrame(drawVisualizer);
+    }
+
+    function setupMusic() {
+      const togglePlay = () => musicPlaying ? stopMusicEngine() : startMusicEngine();
+      ['music-play-btn', 'mini-play-btn', 'mob-play-btn'].forEach(id => document.getElementById(id).addEventListener('click', togglePlay));
+      ['music-next-btn', 'mini-next-btn', 'mob-next-btn'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+        currentTrackIdx = (currentTrackIdx + 1) % TRACKS.length;
+        startMusicEngine();
+      }));
+      document.getElementById('music-prev-btn').addEventListener('click', () => {
+        currentTrackIdx = (currentTrackIdx - 1 + TRACKS.length) % TRACKS.length;
+        startMusicEngine();
+      });
+
+      document.getElementById('music-vol-slider').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        document.getElementById('music-vol-pct').textContent = v + '%';
+        if (masterGain) masterGain.gain.value = v / 100;
+      });
+      document.getElementById('music-rain-slider').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        document.getElementById('music-rain-pct').textContent = v + '%';
+        if (rainGain) rainGain.gain.value = (v / 100) * 0.35;
+      });
+
+      document.getElementById('music-upload-input').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        TRACKS.push({ id: 'custom_' + Date.now(), title: file.name.replace(/\.[^/.]+$/, ''), bpm: 0, customUrl: url });
+        currentTrackIdx = TRACKS.length - 1;
+        startMusicEngine();
+        showToast('Track lokal ditambahkan ke playlist!', 'success');
+      });
+
+      updateMusicUI();
+      requestAnimationFrame(drawVisualizer);
+    }
+
+    /* ============================================================
+       10. TAB 5: PROFIL & PENGATURAN BACKEND
+    ============================================================ */
+    function updateProfileStats() {
+      if (!APP_STATE.user) return;
+      const uid = APP_STATE.user.id;
+      const myPosts = APP_STATE.posts.filter(p => p.user_id === uid).length;
+      const myTop = APP_STATE.leaderboard.filter(s => s.user_id === uid).reduce((m, s) => Math.max(m, s.score), 0);
+      document.getElementById('stat-posts').textContent = myPosts;
+      document.getElementById('stat-cups').textContent = APP_STATE.user.cups_brewed || 0;
+      document.getElementById('stat-pool').textContent = myTop;
+    }
+
+    function setupProfile() {
+      document.getElementById('prof-avatar-input').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          APP_STATE.user.avatar_url = ev.target.result;
+          const db = getLocalDB();
+          const u = db.users.find(x => x.id === APP_STATE.user.id);
+          if (u) { u.avatar_url = ev.target.result; saveLocalDB(db); }
+          syncUserUI();
+          showToast('Foto profil diperbarui.', 'success');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('prof-edit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('prof-edit-name').value.trim();
+        const bio = document.getElementById('prof-edit-bio').value.trim();
+        if (!name) return;
+        APP_STATE.user.display_name = name;
+        APP_STATE.user.bio = bio;
+        const db = getLocalDB();
+        const u = db.users.find(x => x.id === APP_STATE.user.id);
+        if (u) { u.display_name = name; u.bio = bio; saveLocalDB(db); }
+        syncUserUI();
+        showToast('Profil tersimpan!', 'success');
+      });
+
+      document.getElementById('prof-export-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(getLocalDB(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'rehat-sejenak-backup.json';
+        a.click();
+      });
+
+      document.getElementById('supabase-config-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const supabaseUrl = document.getElementById('sb-url-input').value.trim();
+        const supabaseAnonKey = document.getElementById('sb-key-input').value.trim();
+        if (!supabaseUrl || !supabaseAnonKey) return showToast('Lengkapi URL & Anon Key Supabase.', 'error');
+        localStorage.setItem(LS_KEYS.SB_CFG, JSON.stringify({ supabaseUrl, supabaseAnonKey }));
+        showToast('Konfigurasi disimpan. Memuat ulang…', 'success');
+        setTimeout(() => location.reload(), 600);
+      });
+
+      document.getElementById('sb-reset-btn').addEventListener('click', () => {
+        localStorage.removeItem(LS_KEYS.SB_CFG);
+        showToast('Kembali ke Mode Preview Lokal…', 'info');
+        setTimeout(() => location.reload(), 500);
+      });
+
+      document.getElementById('mob-avatar-btn').addEventListener('click', () => switchTab('profil'));
+    }
+
+    /* ============================================================
+       11. BOOTSTRAP APP
+    ============================================================ */
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyTheme(localStorage.getItem(LS_KEYS.THEME) || 'light');
+      document.getElementById('feed-date-stamp').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
+
+      ['auth-theme-toggle', 'sidebar-theme-toggle', 'mob-theme-toggle', 'prof-theme-btn'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', toggleTheme);
+      });
+      ['sidebar-logout-btn', 'prof-logout-btn'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', logout);
+      });
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      await initBackend();
+      setupAuthUI();
+      setupComposer();
+      setupCafeGame();
+      setupPool();
+      setupMusic();
+      setupProfile();
+      refreshIcons();
+
+      // Auto-restore local session if exists
+      const savedUid = localStorage.getItem(LS_KEYS.SESSION);
+      if (savedUid && APP_STATE.mode === 'local') {
+        const u = getLocalDB().users.find(x => x.id === savedUid);
+        if (u) {
+          APP_STATE.user = u;
+          enterApp();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
